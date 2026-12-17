@@ -399,6 +399,13 @@ body:not(.spazio) .tav-guscio{overflow:hidden}
 .dove-griglia{display:grid;grid-template-columns:1fr minmax(0,520px);gap:64px;margin-top:64px;align-items:start}
 .dove .info{display:grid;gap:28px;min-width:0}
 .dove-griglia > *{min-width:0}
+@media (max-width:1400px){
+  /* Come arrivare su tutta la riga, sotto Chiama e WhatsApp a metà: il numero è scritto per esteso subito dopo */
+  .dove .azioni{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dove .azioni .btn{justify-content:center;padding-inline:12px}
+  .dove .azioni .btn:first-child{grid-column:1 / -1}
+  .dove .azioni .lungo{display:none}
+}
 .dove address{font-style:normal;font-size:clamp(22px,2vw,30px);line-height:1.3;font-weight:500}
 .contatti{display:grid;gap:6px;font-size:18px}
 .contatti .mono{font-size:17px}
@@ -410,8 +417,9 @@ body:not(.spazio) .tav-guscio{overflow:hidden}
 .orari td:last-child{text-align:right}
 .orari td.mono{white-space:nowrap}
 .orari tr.oggi td{background:#FCE4E2;color:#B5231B;font-weight:600}
-.orari tr.oggi td:first-child{border-radius:8px 0 0 8px}
-.orari tr.oggi td:last-child{border-radius:0 8px 8px 0}
+/* la riga di oggi sfuma ai lati */
+.orari tr.oggi td:first-child{background:linear-gradient(90deg,rgba(252,228,226,0),#FCE4E2 70%)}
+.orari tr.oggi td:last-child{background:linear-gradient(270deg,rgba(252,228,226,0),#FCE4E2 70%)}
 .orari .chiuso{color:var(--grigio)}
 
 /* Piede */
@@ -436,7 +444,7 @@ body:not(.spazio) .hero.mazzo{z-index:4}
 
 /* Responsive */
 /* Spazio 3D (desktop) */
-.spazio .vista{position:fixed;inset:0;z-index:1;perspective:1500px;perspective-origin:50% 50%;overflow:hidden}
+.spazio .vista{position:fixed;inset:0;z-index:1;perspective:1500px;perspective-origin:50% 50%;overflow:hidden;overflow:clip}
 .spazio .mondo{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d;transform-origin:0 0;will-change:transform}
 .spazio .pannello{--f:0px;position:absolute!important;left:0;top:0;width:100vw;transform-origin:0 0;margin:0!important;backface-visibility:hidden}
 .spazio .pannello:not(.nastro){-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--f),#000 calc(100% - var(--f)),transparent 100%),linear-gradient(180deg,transparent 0,#000 var(--f),#000 calc(100% - var(--f)),transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 var(--f),#000 calc(100% - var(--f)),transparent 100%),linear-gradient(180deg,transparent 0,#000 var(--f),#000 calc(100% - var(--f)),transparent 100%);mask-composite:intersect}
@@ -521,11 +529,15 @@ body:not(.spazio) .hero.mazzo{z-index:4}
   .lama{width:100%;height:auto;min-height:280px}
   .lama .campo{padding:22px}
   .reparti-testa{padding-block:72px 28px}
-  .dove{padding-block:88px 64px}
+  .dove{padding-block:110px 48px}
+  .dove address{font-size:19px}
+  .dove .info{gap:18px}
+  .contatti{font-size:15px;gap:2px}
+  .contatti .mono{font-size:14px}
   /* "Ti aspettiamo" resta sulla stessa riga: il titolo si rimpicciolisce sui telefoni stretti */
-  .dove h2{font-size:min(clamp(40px,min(6.6vw,12vh),112px),calc((100vw - 2 * var(--gutter)) / 10.4))}
+  .dove h2{font-size:min(clamp(40px,min(6.6vw,12vh),112px),calc((100vw - 2 * var(--gutter)) / 12))}
   .piede{padding-top:32px}
-  .dove-griglia{grid-template-columns:1fr;gap:36px;margin-top:40px}
+  .dove-griglia{grid-template-columns:1fr;gap:22px;margin-top:22px}
   .orari{padding:20px}
   .orari td{padding:10px 5px;font-size:14px}
   .orari td.mono{font-size:13px}
@@ -554,6 +566,8 @@ body:not(.spazio) .hero.mazzo{z-index:4}
 }
 /* nel viaggio 3D ogni passata del dito porta alla fermata successiva */
 body.spazio{overscroll-behavior:none}
+/* finestra stretta: niente barra di scorrimento, che coprirebbe il margine destro (la posizione la dice la linea delle sezioni) */
+@media (max-width:900px){html:has(body.spazio){scrollbar-width:none}html:has(body.spazio)::-webkit-scrollbar{display:none}}
 /* telefono nel viaggio 3D: i reparti scorrono in orizzontale come sul computer */
 @media (max-width:900px){
   /* colorificio: tutto in una schermata */
@@ -581,6 +595,7 @@ body.spazio{overscroll-behavior:none}
 }
 @media (min-width:600px) and (max-width:900px){body:not(.spazio) .binario{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
 @media (max-width:420px){.destra .btn span{display:none}}
+@media (max-width:345px){.orari{padding:20px 14px}.orari td{padding-inline:3px}.orari td.mono{font-size:12px}}
 
 /* ===== Telefono: testata essenziale e banda di Charlie che si apre ===== */
 .btn-icona,.banda-invito,.banda-breve,.testa,.banda-piede,.banda-tocco{display:none}
@@ -728,6 +743,25 @@ blister-shop:not(:defined){display:block;width:360px;max-width:100%;aspect-ratio
   .hero .hero-destra.aperta{overflow:visible;margin-bottom:200px}
   @media (min-width:430px){.hero .hero-destra.aperta{margin-bottom:222px}}
 }
+/* ===== Linea delle sezioni sul bordo destro: un filo con un puntino per sezione, anello su quello attivo ===== */
+.rotaia{--passo:min(52px,calc((100svh - 220px)/6));--asse:17px;--oltre:46px;--segno:var(--bianco);position:fixed;z-index:9;right:0;top:50%;width:34px;margin-top:calc(var(--passo)*-3 + 20px);color:var(--segno);filter:drop-shadow(0 0 2px rgba(21,23,28,.35));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:color .35s ease}
+.rotaia.scura{--segno:var(--inchiostro);filter:drop-shadow(0 0 1.5px var(--bianco)) drop-shadow(0 0 3px var(--bianco))}
+/* il filo: sottile quello da percorrere, pieno quello già percorso (--n: a che puntino si è, anche a metà strada) */
+.rotaia::before,.rotaia::after{content:"";position:absolute;top:calc(var(--passo)/2 - var(--oltre));background:currentColor;pointer-events:none}
+.rotaia::before{right:calc(var(--asse) - .5px);width:1px;height:calc(var(--passo)*5 + var(--oltre)*2);opacity:.5;-webkit-mask-image:linear-gradient(180deg,transparent,#000 var(--oltre),#000 calc(100% - var(--oltre)),transparent);mask-image:linear-gradient(180deg,transparent,#000 var(--oltre),#000 calc(100% - var(--oltre)),transparent)}   /* sfuma all'inizio e alla fine */
+.rotaia::after{right:calc(var(--asse) - 1px);width:2px;height:calc(var(--oltre) + var(--passo)*var(--n,0));-webkit-mask-image:linear-gradient(180deg,transparent,#000 var(--oltre));mask-image:linear-gradient(180deg,transparent,#000 var(--oltre))}
+.rotaia a{position:relative;display:block;height:var(--passo);color:inherit;text-decoration:none}
+.rotaia i{position:absolute;right:var(--asse);top:50%;width:8px;height:8px;border-radius:50%;background:currentColor;transform:translate(50%,-50%)}
+.rotaia i::after{content:"";position:absolute;inset:-6px;border:1.5px solid currentColor;border-radius:50%;opacity:0;transform:scale(.4);transition:transform .35s var(--ease),opacity .2s ease}
+.rotaia a[aria-current] i::after{opacity:1;transform:none}
+.rotaia span{position:absolute;right:calc(var(--asse) + 18px);top:50%;padding:7px 12px;border-radius:999px;background:var(--bianco);color:var(--inchiostro);font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;box-shadow:0 8px 20px -10px rgba(22,24,29,.6);pointer-events:none;opacity:0;transform:translate(6px,-50%);transition:opacity .18s ease,transform .22s var(--ease)}
+/* i nomi: tutti mentre il dito è sulla linea, quello di arrivo per un momento quando si cambia sezione */
+.rotaia.tocco span,.rotaia.mostra a[aria-current] span,.rotaia a:focus-visible span{opacity:1;transform:translate(0,-50%)}
+.rotaia.tocco a.scelto span{background:var(--inchiostro);color:var(--bianco)}
+@media (hover:hover) and (pointer:fine){.rotaia a:hover span{opacity:1;transform:translate(0,-50%)}.rotaia a:not([aria-current]):hover i::after{opacity:.6;transform:scale(.85)}}
+body.finestra-aperta .rotaia{visibility:hidden}
+/* sul telefono la linea sta nel margine della pagina, per non coprire i testi */
+@media (max-width:900px){.rotaia{--passo:min(44px,calc((100svh - 220px)/6));--asse:10px;--oltre:34px;width:28px;margin-top:calc(var(--passo)*-3 - 14px)}.rotaia i{width:6px;height:6px}.rotaia i::after{inset:-5px}}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
@@ -748,6 +782,9 @@ blister-shop:not(:defined){display:block;width:360px;max-width:100%;aspect-ratio
     <a class="btn rosso piccolo mappa" href="https://maps.google.com/?cid=6117507483099621875" target="_blank" rel="noopener" aria-label="Come arrivare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Come arrivare</span></a>
   </div>
 </header>
+<nav class="rotaia" aria-label="Vai alla sezione">
+  <a href="#inizio" aria-current="true"><i aria-hidden="true"></i><span>Inizio</span></a><a href="#colorificio"><i aria-hidden="true"></i><span>Colorificio</span></a><a href="#pitture"><i aria-hidden="true"></i><span>Pitture</span></a><a href="#reparti"><i aria-hidden="true"></i><span>Reparti</span></a><a href="#storia"><i aria-hidden="true"></i><span>Dal 1986</span></a><a href="#dove"><i aria-hidden="true"></i><span>Dove siamo</span></a>
+</nav>
 
 <main id="inizio">
   <section class="hero wrap" aria-labelledby="titolo">
@@ -908,8 +945,8 @@ blister-shop:not(:defined){display:block;width:360px;max-width:100%;aspect-ratio
           <address>Provinciale Lecce-Vernole<br>73029 Strudà (LE)</address>
           <div class="azioni">
             <a class="btn bianco" href="https://maps.google.com/?cid=6117507483099621875" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Come arrivare</a>
-            <a class="btn contorno" href="tel:+393204173656"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Chiama 320 417 3656</a>
-            <a class="btn contorno" href="https://wa.me/393204173656?text=Ciao%2C%20vi%20scrivo%20dal%20sito." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.2c.2 2.6 2.9 5.4 5.6 5.7l1.2-1.3-1.9-1-.8.7c-1-.4-2-1.4-2.4-2.4l.7-.8-1-1.9z"/></svg>Scrivici su WhatsApp</a>
+            <a class="btn contorno" href="tel:+393204173656"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Chiama<span class="lungo"> 320 417 3656</span></span></a>
+            <a class="btn contorno" href="https://wa.me/393204173656?text=Ciao%2C%20vi%20scrivo%20dal%20sito." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.2c.2 2.6 2.9 5.4 5.6 5.7l1.2-1.3-1.9-1-.8.7c-1-.4-2-1.4-2.4-2.4l.7-.8-1-1.9z"/></svg><span><span class="lungo">Scrivici su </span>WhatsApp</span></a>
           </div>
           <div class="contatti">
             <span>Telefono e WhatsApp <span class="mono">+39 320 417 3656</span></span>
@@ -1342,6 +1379,8 @@ if (SPAZIO) (function viaggio(){
   const corsa = document.createElement('div'); corsa.className = 'corsa'; corsa.setAttribute('aria-hidden','true');
   const main = document.getElementById('inizio');
   main.before(vista); document.body.appendChild(corsa);
+  // il browser a volte fa scorrere la vista da solo (ricarica, tasto Tab) e le sezioni finiscono fuori: deve restare ferma
+  vista.addEventListener('scroll', () => { vista.scrollTop = vista.scrollLeft = 0; });
   const $ = q => document.querySelector(q);
   // pannelli
   const hero = $('.hero'); hero.id = 'inizio'; main.removeAttribute('id');
@@ -1408,7 +1447,7 @@ if (SPAZIO) (function viaggio(){
 
   // menu: porta la telecamera alla fermata giusta. Se è lontana non attraversa tutto il viaggio:
   // la scena si dissolve, salta lì e ricompare; la sezione accanto invece ci si arriva volando
-  const MAP = {inizio:'hero', colorificio:'camp', reparti:'rep', storia:'bott', dove:'dove'};
+  const MAP = {inizio:'hero', colorificio:'camp', pitture:'tav1', reparti:'rep', storia:'bott', dove:'dove'};
   const scena3d = document.getElementById('scena');
   let salto = 0;
   document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
@@ -1521,6 +1560,58 @@ if (SPAZIO) (function viaggio(){
       `translate3d(${W/2}px,${H/2}px,0) rotateX(${sy*-2.2}deg) rotateY(${sx*3}deg) rotateZ(${piega}deg) translate3d(${-W/2}px,${-H/2}px,0) ` +
       `translateZ(${-indietro}px) translate3d(${-c.dx}px,${-c.dy}px,0) rotateZ(${-c.rz}deg) rotateX(${-c.rx}deg) rotateY(${-c.ry}deg) translate3d(${-c.x}px,${-c.y}px,${-c.z}px)`;
   })();
+})();
+
+/* ---------- Linea delle sezioni ---------- */
+(function(){
+  const rot = document.querySelector('.rotaia'), punti = [...rot.querySelectorAll('a')];
+  // segna la sezione in cui ci si trova
+  const NOMI = {hero:'inizio', camp:'colorificio', rep:'reparti', bott:'storia', dove:'dove'};
+  let qui = null, spegni;
+  function dove(){
+    if (SPAZIO) { const s = V.stops[Math.min(V.stops.length-1, Math.max(0, Math.round(scrollY / V.seg)))]; return s.tav ? 'pitture' : NOMI[s.k]; }
+    let id = 'inizio';
+    for (const a of punti) { const el = document.querySelector(a.hash); if (el && el.getBoundingClientRect().top <= innerHeight*.4) id = el.id; }
+    return id;
+  }
+  // quanto filo è percorso: 0 al primo puntino, 5 all'ultimo, con le vie di mezzo
+  function percorso(){
+    if (!SPAZIO) return punti.findIndex(a => a.hash === '#' + dove());
+    const I = V.idx, f = [I.hero, I.camp, I.tav1, I.rep, I.bott, I.dove], st = scrollY / V.seg;
+    for (let k = f.length-1; k >= 0; k--) if (st >= f[k]) return k === f.length-1 ? k : k + (st - f[k]) / (f[k+1] - f[k]);
+    return 0;
+  }
+  // filo scuro sui fondi chiari, chiaro sugli altri
+  function chiaro(){
+    if (!SPAZIO) return dove() === 'pitture';
+    const s = V.stops[Math.min(V.stops.length-1, Math.max(0, Math.round(scrollY / V.seg)))];
+    return !!s.tav || (s.k === 'bott' && s.f !== 1);
+  }
+  function segna(){
+    rot.style.setProperty('--n', percorso().toFixed(3)); rot.classList.toggle('scura', chiaro());
+    const id = dove(); if (id === qui) return;
+    const prima = qui === null; qui = id;
+    punti.forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    if (prima) return;
+    rot.classList.add('mostra'); clearTimeout(spegni); spegni = setTimeout(() => rot.classList.remove('mostra'), 1500);
+  }
+  addEventListener('scroll', segna, {passive:true}); addEventListener('resize', segna); addEventListener('load', segna); segna();
+  // dito sulla linea: compaiono i nomi, si può scorrere su e giù e si va dove lo si alza
+  let dito = null, scelto = null, ultimoTocco = -1e4;
+  const scegli = y => { const r = rot.getBoundingClientRect(); scelto = punti[Math.min(punti.length-1, Math.max(0, Math.floor((y - r.top) / r.height * punti.length)))]; punti.forEach(a => a.classList.toggle('scelto', a === scelto)); };
+  const lascia = () => { dito = null; ultimoTocco = performance.now(); rot.classList.remove('tocco'); punti.forEach(a => a.classList.remove('scelto')); };
+  rot.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || dito !== null) return; dito = e.pointerId; rot.classList.add('tocco'); scegli(e.clientY); });
+  rot.addEventListener('pointermove', e => { if (e.pointerId === dito) scegli(e.clientY); });
+  rot.addEventListener('pointerup', e => {
+    if (e.pointerId !== dito) return;
+    const fuori = e.clientX < rot.getBoundingClientRect().left - 130;   // dito portato lontano: ci ha ripensato
+    lascia(); if (!fuori) scelto.click();
+  });
+  rot.addEventListener('pointercancel', e => { if (e.pointerId === dito) lascia(); });
+  rot.addEventListener('click', e => { if (e.isTrusted && performance.now() - ultimoTocco < 700) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);   // il tocco ha già scelto
+  rot.addEventListener('contextmenu', e => e.preventDefault());
+  rot.addEventListener('dragstart', e => e.preventDefault());
+  rot.addEventListener('touchstart', e => e.stopPropagation(), {passive:true});   // non fa partire il viaggio
 })();
 
 /* ---------- Scroll morbido + animazioni ---------- */
