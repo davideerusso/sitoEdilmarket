@@ -373,6 +373,7 @@ body:not(.spazio) .tav-guscio{overflow:hidden}
 .orari tr.oggi td:first-child{background:linear-gradient(90deg,rgba(252,228,226,0),#FCE4E2 70%)}
 .orari tr.oggi td:last-child{background:linear-gradient(270deg,rgba(252,228,226,0),#FCE4E2 70%)}
 .orari .chiuso{color:var(--grigio)}
+.orari .feriali{display:none}
 
 /* Piede */
 .piede{background:linear-gradient(180deg,var(--rosso) 0,var(--inchiostro) min(34vh,300px));color:var(--grigio-chiaro);padding-block:calc(56px + min(18vh,160px)) 0;overflow:hidden}
@@ -483,9 +484,12 @@ body:not(.spazio) .hero.mazzo{z-index:4}
   /* "Ti aspettiamo" resta sulla stessa riga: il titolo si rimpicciolisce sui telefoni stretti */
   .dove h2{font-size:min(clamp(40px,min(6.6vw,12vh),112px),calc((100vw - 2 * var(--gutter)) / 12))}
   .piede{padding-top:32px}
-  .dove-griglia{grid-template-columns:1fr;gap:22px;margin-top:22px}
-  .orari{padding:20px}
-  .orari td{padding:10px 5px;font-size:14px}
+  .dove-griglia{grid-template-columns:1fr;gap:16px;margin-top:16px}
+  .orari{padding:16px 20px}
+  .orari .feriale{display:none}.orari .feriali{display:table-row}
+  .orari h3{font-size:24px;margin-bottom:8px;gap:8px;flex-wrap:nowrap}
+  .orari h3 .stato{font-size:13px;line-height:1.2;padding:7px 11px;gap:7px;white-space:normal;border-radius:16px}.orari h3 .stato i{flex:none}
+  .orari td{padding:8px 5px;font-size:14px}
   .orari td.mono{font-size:13px}
   .storia{padding-top:88px}
   .nastro{font-size:clamp(36px,12.6vw,96px)}
@@ -885,11 +889,13 @@ function aggiornaStato(){
 }
 const tab = document.getElementById('tab-orari');
 const oggi = oraRoma().g;
-[1,2,3,4,5,6,0].forEach(g => {
-  const tr = document.createElement('tr'); if (g===oggi) tr.className = 'oggi';
+// 'feriali': sul telefono i cinque giorni uguali stanno in una riga, così la tabella entra tutta nello schermo
+['feriali',1,2,3,4,5,6,0].forEach(g => {
+  const insieme = g === 'feriali', qui = insieme ? oggi >= 1 && oggi <= 5 : g === oggi;
+  const tr = document.createElement('tr'); tr.className = insieme ? 'feriali' : g >= 1 && g <= 5 ? 'feriale' : ''; tr.classList.toggle('oggi', qui);
   const mat = g === 0 ? null : '6:30–13:30', pom = (g === 0 || g === 6) ? null : '15:30–19:30';
   const cella = v => `<td class="mono ${v ? '' : 'chiuso'}">${v || 'Chiuso'}</td>`;
-  tr.innerHTML = `<td>${GIORNI[g]}${g===oggi?' (oggi)':''}</td>${cella(mat)}${cella(pom)}`;
+  tr.innerHTML = `<td>${insieme ? 'Lun – Ven' : GIORNI[g]}${qui && !insieme?' (oggi)':''}</td>${cella(mat)}${cella(pom)}`;
   tab.appendChild(tr);
 });
 aggiornaStato(); setInterval(aggiornaStato, 60000);
