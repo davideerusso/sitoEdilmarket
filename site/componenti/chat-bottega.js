@@ -18,14 +18,21 @@
 (() => {
   const ESEMPI = ['Perde il rubinetto', 'C’è muffa sul muro', 'Ridipingere una ringhiera', 'Montare una mensola'];
   /** Quello che Charlie dice nell'angolo. Le sezioni che mancano (testata, contatti) non lo vogliono. */
+  /*  Ogni volta che si apre il sito ne esce una a caso; la prima è anche il titolo della chat aperta da lì.
+   *  Una riga sola: al massimo 38 lettere, se no sui telefoni la nuvoletta esce dallo schermo. */
   const CONSIGLI = {
-    colorificio: 'Ti aiuto col colore?',
-    pitture: 'Che cosa pitturi?',
-    reparti: 'Cerchi un attrezzo?',
-    storia: 'Ti serve una vite?'
+    colorificio: ['Ti aiuto col colore?', 'Io i colori li annuso. Ti aiuto?', 'Bau! Che colore cerchi?'],
+    pitture: ['Che cosa pitturi?', 'Pitturi? Occhio alla mia coda!', 'Che cosa pitturi? Non la cuccia!'],
+    reparti: ['Cerchi un attrezzo?', 'Attrezzi? Ho fiuto. Che cosa cerchi?', 'Cerchi un attrezzo? Seguo la pista!'],
+    storia: ['Ti serve una vite?', 'Ti serve una vite? La fiuto io!', `Dal 1986? Sono ${(new Date().getFullYear() - 1986) * 7} anni da cane!`]
   };
-  /** Sul telefono Charlie sta nell'angolo anche nella testata, e lì si presenta. */
-  const SALUTO = 'Ciao, sono Charlie. Che cosa ti serve?';
+  /** Sul telefono Charlie sta nell'angolo anche nella testata, e lì si presenta. Saluta sempre con «Bau» o «Woof» (voluto da Davide). */
+  const SALUTO = ['Bau! Sono Charlie. Che cosa ti serve?', 'Woof! Sono Charlie. Che cosa ti serve?', 'Bau bau! Sono Charlie. Che ti serve?'];
+  /** Nella testata del computer: due righe. */
+  const PRESENTA = ['Bau! Sono Charlie. Scrivimelo come lo diresti al banco.', 'Woof! Sono Charlie. Dimmi che cosa ti serve, lo fiuto io.', 'Bau bau! Sono Charlie. Dimmi che ti serve e seguo la pista.'];
+  /** Davanti alla risposta, una volta sì e una no; mai negli avvisi seri o se non ha capito. Niente «trovato»: non promette che in negozio ci sia. */
+  const VERSI = ['Bau!', '', 'Fiutato!', '', 'Woof!', '', 'Ho seguito la pista.', ''];
+  const aCaso = frasi => frasi[Math.floor(Math.random() * frasi.length)];
   /** Le domande pronte dove si parla di colori; altrove valgono gli ESEMPI. */
   const ESEMPI_COLORE = ['Pitturare una stanza', 'C’è muffa sul muro', 'Ridipingere una ringhiera'];
   const LETTERE = 300;
@@ -82,7 +89,7 @@ dialog:focus{outline:0}
 dialog:not(:modal){position:relative;z-index:1;width:100%;margin:0;height:clamp(350px,calc(100svh - 370px),500px);border-radius:20px;}
 /* --alta: quanto si vede sopra la tastiera; --fondo: dove finisce (li misura _misura) */
 dialog:modal{position:fixed;inset:auto;left:50%;top:calc(var(--fondo,100dvh) - var(--stacco,12px));translate:-50% -100%;margin:0;width:min(100% - 24px,480px);max-width:none;height:auto;
-  max-height:min(560px,max(var(--alta,100dvh) - 84px,min(240px,var(--alta,100dvh) - 24px)));border-radius:26px;background:none;box-shadow:0 26px 60px -18px rgba(15,17,22,.7);transform-origin:50% 100%;animation:sale .34s cubic-bezier(.3,1.35,.5,1)}${vetro('dialog', .36, 5)}
+  max-height:min(560px,max(var(--alta,100dvh) - 84px,min(240px,var(--alta,100dvh) - 24px)));border-radius:26px;background:none;box-shadow:0 26px 60px -18px rgba(15,17,22,.7);transform-origin:50% 100%;animation:sale .34s cubic-bezier(.3,1.35,.5,1)}${vetro('dialog', .6, 18)}
 dialog:not(.angolo)::after{display:none}
 dialog::backdrop{background:rgba(21,23,28,.3);touch-action:none;animation:vela .28s ease}
 @keyframes sale{from{transform:translateY(24px) scale(.86)}}
@@ -194,6 +201,7 @@ input::placeholder{color:#6A707C;opacity:1}
 .manda:active{transform:scale(.95)}
 .manda svg{width:20px;height:20px}
 @media (max-width:900px){
+  dialog:modal{--piega:initial!important}   /* sul telefono niente lente: con la sfocatura forte non si vede, e il disegno è più leggero */
   .charlie{display:none}   /* sta nell'angolo, come nel resto del sito: nella testata del telefono non c'è altro della chat */
   .filo{padding-inline:18px}
 }
@@ -309,7 +317,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       this._servizio = (locale && this.getAttribute('servizio-prova')) || this.getAttribute('servizio') || '';
       const r = this.attachShadow({mode: 'open'});
       r.innerHTML = `<style>${CSS}</style>
-        <div class="charlie">${MUSO}<p class="muto">Ciao, sono Charlie. Scrivimelo come lo diresti al banco.</p></div>
+        <div class="charlie">${MUSO}<p class="muto">${aCaso(PRESENTA)}</p></div>
         <dialog tabindex="-1" aria-label="Chiedi che cosa ti serve">
           <div class="barra"></div><div class="testa"><span class="faccia" aria-hidden="true">${posa('base')}</span><b>Charlie</b><button type="button" class="tondo" aria-label="Chiudi la chat">${X}</button></div>
           <div class="filo" role="log" aria-live="polite"><div class="inizio"><p>Per esempio:</p><div class="titolo"></div><div class="sotto">Scrivimelo come lo diresti al banco.</div></div></div>
@@ -339,6 +347,12 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       });
       this._foglio.addEventListener('touchmove', e => {
         if (this._foglio.matches(':modal') && e.cancelable && !(this.hasAttribute('scorre') && e.target.closest('.filo'))) e.preventDefault();
+      }, {passive: false});
+      // la rotella muove i messaggi ovunque sia il mouse sulla chat (campo, intestazione, Charlie), mai la pagina dietro
+      this.addEventListener('wheel', e => {
+        const modale = this._foglio.matches(':modal');
+        if (e.ctrlKey || !(modale || this.hasAttribute('scorre')) || e.composedPath().includes(this._filo) && this.hasAttribute('scorre')) return;
+        e.preventDefault(); this._filo.scrollTop += e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? this._filo.clientHeight : 1);
       }, {passive: false});
       if (window.visualViewport) { visualViewport.addEventListener('resize', this._misura); visualViewport.addEventListener('scroll', this._misura); }
       this._foglio.addEventListener('close', () => {
@@ -394,7 +408,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
         this._detti.add(dove);
         if (posto.matches('.giu,.ascolta,.trovato')) this._umore('');   // parla col muso suo, non con quello dell'ultima risposta
         posto.classList.add('parla');
-        this._taceLi = voce(posto, c, posto.querySelector('.detto'));
+        this._taceLi = voce(posto, aCaso(c), posto.querySelector('.detto'));
         this._basta = setTimeout(() => this._zitto(), 5000);
       }, 1200);
     }
@@ -414,7 +428,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       this._foglio.classList.toggle('angolo', angolo);
       this._esempi(angolo && ['colorificio', 'pitture'].includes(this.getAttribute('sezione')) ? ESEMPI_COLORE : ESEMPI);
       const titolo = this._filo.querySelector('.titolo');
-      if (titolo) titolo.textContent = (angolo && CONSIGLI[this.getAttribute('sezione')]) || 'Che cosa ti serve?';
+      if (titolo) titolo.textContent = (angolo && CONSIGLI[this.getAttribute('sezione')]?.[0]) || 'Che cosa ti serve?';
       this._foglio.showModal(); this._foglio.focus(); this._misura(); this._scorre();   // il fuoco al riquadro, non alla X
       if (this._bolla) this._porta(this._bolla);
       this.dispatchEvent(new CustomEvent('chat-aperta', {bubbles: true}));
@@ -451,7 +465,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
           body: JSON.stringify({text: (seguito ? seguito.frase : testo).slice(0, LETTERE), previous: seguito ? null : prima?.understood || null, need: seguito ? seguito.needs : null})
         });
         if (r.ok) risposta = await r.json();
-        else errore = r.status === 429 ? 'Quante domande! Aspetta un minuto e riprova.' : null;
+        else errore = r.status === 429 ? 'Quante domande! Ho la lingua di fuori: aspetta un minuto e riprova.' : null;
       } catch { /* servizio fermo o senza linea: si dice qui sotto */ }
       if (mio !== this._turno) return;   // nel frattempo si è chiesto altro
       clearTimeout(this._tarda);
@@ -462,7 +476,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       this._umore(niente ? 'giu' : risposta.serious ? 'ascolta' : risposta.groups.length ? 'trovato' : '');   // negli avvisi seri non fa festa
       const frase = seguito ? seguito.frase : testo;
       if (!risposta) {
-        this._filo.append(el('div', {classe: 'suo'}, el('div', {classe: 'dice'}, faccia('perplesso'), el('p', {testo: errore || 'Adesso non riesco a guardare fra gli articoli. Scrivici su WhatsApp, ti rispondiamo noi.'})), !errore && this._whatsapp(frase, [], 'Chiedi su WhatsApp')));
+        this._filo.append(el('div', {classe: 'suo'}, el('div', {classe: 'dice'}, faccia('perplesso'), el('p', {testo: errore || 'Ho perso la pista: adesso non riesco a guardare fra gli articoli. Scrivici su WhatsApp, ti rispondiamo noi.'})), !errore && this._whatsapp(frase, [], 'Chiedi su WhatsApp')));
       } else {
         // chi aveva detto «pitturare il muro» e poi scrive «esterno» sta ancora parlando del muro
         this._ultima = risposta.understood ? risposta : prima;
@@ -481,7 +495,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       const lista = r.groups.length > 0 && el(r.kit ? 'ol' : 'ul', {}, ...r.groups.map((g, i) => el('li', {classe: 'gruppo'},
         g.title && el('h3', {testo: (r.kit ? `${i + 1}. ` : '') + g.title}, g.why && el('span', {classe: 'perche', testo: g.why, style: 'font-weight:400'})),
         ...g.products.map(p => el('div', {classe: 'articolo'}, this._foto(p), el('span', {testo: p.name}, p.note && el('small', {testo: p.note})), this._prezzo(p))))));
-      const box = el('div', {classe: r.serious ? 'suo serio' : 'suo'}, r.serious ? el('p', {testo: r.text}) : el('div', {classe: 'dice'}, faccia(r.groups.length || r.questions.length ? 'base' : 'perplesso'), el('p', {testo: r.text})), lista,
+      const box = el('div', {classe: r.serious ? 'suo serio' : 'suo'}, r.serious ? el('p', {testo: r.text}) : el('div', {classe: 'dice'}, faccia(r.groups.length || r.questions.length ? 'base' : 'perplesso'), el('p', {testo: [(r.needs?.length || r.questions.length) && r.groups.length && VERSI[this._versi = ((this._versi ?? -1) + 1) % VERSI.length], r.text].filter(Boolean).join(' ')})), lista,
         r.groups.some(g => g.products.some(p => p.prices?.length)) && el('div', {classe: 'iva', testo: 'Prezzi IVA compresa.'}));
       const domande = el('div', {classe: 'domanda'});
       const mostra = quale => {
