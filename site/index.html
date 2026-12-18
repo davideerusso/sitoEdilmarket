@@ -10,11 +10,12 @@
 <meta name="robots" content="max-image-preview:large">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HardwareStore", "name": "Edilmarket di Russo Claudio", "image": ["https://www.edilmarket.online/img/negozio-esterno.jpg", "https://www.edilmarket.online/img/negozio-esterno-quadrato.jpg"], "logo": "https://www.edilmarket.online/LogoEDILMARKET.png", "telephone": "+393204173656", "url": "https://www.edilmarket.online", "address": {"@type": "PostalAddress", "streetAddress": "Provinciale Lecce-Vernole", "addressLocality": "Strudà", "postalCode": "73029", "addressRegion": "LE", "addressCountry": "IT"}, "geo": {"@type": "GeoCoordinates", "latitude": 40.321024, "longitude": 18.2714368}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "06:30", "closes": "13:30"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "15:30", "closes": "19:30"}], "areaServed": [{"@type": "City", "name": "Lecce"}, {"@type": "City", "name": "Strudà"}, {"@type": "City", "name": "Vernole"}, {"@type": "City", "name": "Melendugno"}, {"@type": "City", "name": "Lizzanello"}, {"@type": "City", "name": "Castri di Lecce"}, {"@type": "City", "name": "Cavallino"}, {"@type": "City", "name": "San Cesario di Lecce"}, {"@type": "City", "name": "Merine"}]}</script>
 <script src="componenti/blister-shop.js" defer></script>
+<script src="componenti/chat-bottega.js" defer></script>
 <script src="/componenti/consenso-analytics.js" defer></script>
 </head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400;500;600&family=Red+Hat+Mono:wght@500&family=Yellowtail&family=DM+Serif+Display&family=Instrument+Serif:ital@1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400;500;600&family=Red+Hat+Mono:wght@500&family=DM+Serif+Display&family=Instrument+Serif:ital@1&display=swap">
 <style>
 /* Layout: mazzetta colori in 3D su carta chiara; sezioni a colore pieno; tipografia espansa gigante */
 :root{
@@ -63,11 +64,17 @@ main,header,footer{position:relative;z-index:1}
 }
 .logo{display:flex;align-items:center;background:var(--bianco);border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px -8px rgba(20,36,94,.25)}
 .logo img{height:30px;width:auto}
-.voci{display:flex;gap:6px;background:rgba(246,240,228,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:6px;box-shadow:0 6px 20px -10px rgba(20,36,94,.25)}
+.voci{display:flex;gap:6px;border-radius:999px;padding:6px}
+/* vetro liquido, lo stesso della chat: scuro quanto basta per leggere le voci anche sopra le sezioni chiare. --piega la mette lente() */
+.voci,.stato.menu-stato{color:var(--bianco);text-shadow:0 1px 3px rgba(15,17,22,.45);background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%),rgba(20,22,27,.28);-webkit-backdrop-filter:blur(5px) saturate(1.6) brightness(.56);backdrop-filter:var(--piega,) blur(5px) saturate(1.6) brightness(.56);
+  box-shadow:inset .8px .8px .6px -.3px rgba(255,255,255,.42),inset -.8px -.8px .6px -.3px rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.1),0 12px 24px -14px rgba(15,17,22,.6)}
+.in-testata .voci{background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%);-webkit-backdrop-filter:blur(3px) saturate(1.4) brightness(.82);backdrop-filter:var(--piega,) blur(3px) saturate(1.4) brightness(.82)}   /* lì lo sfondo è già scuro: vetro più limpido */
+@media (prefers-reduced-transparency:reduce){.voci,.in-testata .voci,.stato.menu-stato{background:#232428;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.voci,.in-testata .voci,.stato.menu-stato{background:#232428}}
 .voci a{font-weight:500;font-size:15px;text-decoration:none;padding:8px 14px;border-radius:999px;white-space:nowrap;transition:background .2s var(--ease)}
 @media (max-width:1180px){.stato.menu-stato{display:none}}
 @media (max-width:1040px){.voci a{padding:8px 11px}}
-@media (hover:hover) and (pointer:fine){.voci a:hover{background:var(--carta)}}
+@media (hover:hover) and (pointer:fine){.voci a:hover{background:rgba(255,255,255,.18)}}
 .destra{display:flex;align-items:center;gap:12px}
 .stato{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;background:rgba(246,240,228,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 14px;border-radius:999px;white-space:nowrap}
 .stato i{width:8px;height:8px;border-radius:50%;background:#2BB673;box-shadow:0 0 0 4px rgba(43,182,115,.18)}
@@ -81,11 +88,11 @@ main,header,footer{position:relative;z-index:1}
 .btn.contorno{--bg:transparent;--fg:currentColor;box-shadow:inset 0 0 0 1.5px currentColor}
 .btn.piccolo{padding:12px 16px;font-size:15px;min-height:44px}
 
-/* Testata: testo a sinistra, Charlie a destra; il cielo cambia con la tinta scelta per Charlie */
+/* Testata: testo a sinistra, la chat a destra */
 @property --c1{syntax:'<color>';inherits:true;initial-value:#8F5600}
 @property --c2{syntax:'<color>';inherits:true;initial-value:#F2B630}
 @property --c3{syntax:'<color>';inherits:true;initial-value:#FFF0BF}
-.hero{--fb-w:calc((var(--cane-h) - 112px) * .8 + 46px);--ink:#1E1F24;--c1:#8F5600;--c2:#F2B630;--c3:#FFF0BF;--cane-h:min(calc(68vh - 165px),560px);min-height:100svh;display:flex;align-items:stretch;gap:32px;padding-block:88px 0;color:var(--bianco);overflow:hidden;
+.hero{--c1:#8F5600;--c2:#F2B630;--c3:#FFF0BF;min-height:100svh;display:flex;align-items:stretch;gap:32px;padding-block:88px 0;color:var(--bianco);overflow:hidden;
   /* come la prova 1: l'interno della bottega dietro, colorato con il cielo della tinta scelta */
   background:linear-gradient(90deg,color-mix(in oklab,var(--c1) 96%,transparent) 0%,color-mix(in oklab,var(--c1) 86%,transparent) 36%,color-mix(in oklab,var(--c1) 30%,transparent) 66%,color-mix(in oklab,var(--c1) 8%,transparent) 100%),
    linear-gradient(180deg,color-mix(in oklab,var(--c1) 86%,transparent) 0%,color-mix(in oklab,var(--c1) 58%,transparent) 24%,transparent 44%),
@@ -100,84 +107,29 @@ main,header,footer{position:relative;z-index:1}
 .hero h1{font-size:clamp(30px,4.2vw,62px);line-height:.94;white-space:nowrap}
 .hero h1 .riga{display:block;overflow:hidden;padding-bottom:.04em}
 .hero h1 .riga > span{display:block}
-.hero-testo p{margin:0;max-width:40ch;font-size:clamp(17px,1.35vw,20px);line-height:1.55}
+.hero-testo p{margin:0;max-width:40ch;text-wrap:pretty;font-size:clamp(17px,1.35vw,20px);line-height:1.55}
 .hero-testo .indirizzo{font-size:15px;line-height:1.5}
 .hero .stato{background:rgba(246,240,228,.18);color:var(--bianco);backdrop-filter:none;-webkit-backdrop-filter:none;font-size:15px}
 .solo-stretto{display:none}
 .azioni{display:flex;gap:12px;flex-wrap:wrap}
 .hero-destra{flex:0 1 46%;min-width:0;align-self:flex-end;display:flex;flex-direction:column;align-items:center;gap:14px;padding-bottom:clamp(20px,4vh,36px)}
-.frase{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:640px;text-align:center;text-shadow:0 1px 18px color-mix(in oklab,var(--c1) 80%,transparent)}
-/* la frase di Charlie come un'etichetta di confezione: corsivo appoggiato su un blocco grosso in un riquadro colorato */
-/* la frase di Charlie come un manifesto: maiuscolo grosso nel colore di Charlie, riquadro storto dietro, una zampa sulla O */
-.frase{text-shadow:none;width:min(100%,calc(var(--fb-w) * 1.9));max-width:none;transform:translateX(calc(var(--fb-w) * -.07)) rotate(-2deg)}
-.frase h2{position:relative;display:flex;flex-direction:column;align-items:center;margin:6px 0 14px;color:var(--c3);font:400 min(calc(var(--fb-w) * .21),88px)/.8 "DM Serif Display",Georgia,serif;text-transform:uppercase;letter-spacing:-.02em;transform:scaleX(.8);text-shadow:0 4px 22px color-mix(in oklab,var(--c1) 70%,transparent);transition:color .9s ease}
-.frase h2 span{display:block;white-space:nowrap}
-.scintilla{position:absolute;fill:#F6F0E4;filter:drop-shadow(0 0 6px rgba(246,240,228,.7))}
-.frase h2 > span{position:relative}
-.s1{width:.36em;left:-.5em;top:-.18em}.s2{width:.26em;right:-.42em;top:.02em}.s3{width:.3em;right:-.42em;bottom:.2em}
-.frase p{margin:0;max-width:none;color:#F6F0E4;font:italic 400 max(18px,min(calc(var(--fb-w) * .075),30px))/1.02 "Instrument Serif",Georgia,serif;letter-spacing:-.005em;text-align:center;text-wrap:balance;text-shadow:0 2px 14px color-mix(in oklab,var(--c1) 70%,transparent)}
-.frase p span{display:block}
-@media (min-width:901px){.frase p span{white-space:nowrap}}
-/* Charlie in un francobollo: carta dentellata, campo a righe col colore del cielo, etichetta con la tinta */
-.charlie{--tx:0deg;--ty:0deg;--hx:50%;--hy:50%;--holo:0;--r:7px;--ink:#1E1F24;--fb-carta:#F6F0E4;--fb-tratto:#1E1F24;position:relative;isolation:isolate;margin:22px 0 16px;width:min(100%,var(--fb-w));padding:calc(2*var(--r));color:var(--fb-tratto);transform:perspective(900px) rotateX(var(--ty)) rotateY(var(--tx)) rotate(-2deg);transition:transform .6s var(--ease);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.charlie.inclina{transition:transform .1s linear}
-.charlie::before{content:"";position:absolute;inset:0;z-index:-1;padding:calc(1.5*var(--r));
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .26 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-   radial-gradient(var(--r),#0000 97%,var(--fb-carta)) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),
-   linear-gradient(var(--fb-carta) 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));
-  background-clip:content-box,border-box,border-box;
-  filter:drop-shadow(0 22px 26px rgba(22,24,29,.35))}
-/* riflesso olografico leggero: segue il mouse (o il dito tenendo premuto) */
-.charlie::after{content:"";position:absolute;z-index:2;inset:calc(1.2*var(--r));border-radius:3px;pointer-events:none;mix-blend-mode:color-dodge;opacity:calc(.06 + var(--holo) * .17);transition:opacity .5s ease;
-  background:linear-gradient(115deg,transparent 18%,rgba(255,60,180,.5) 34%,rgba(255,225,60,.5) 43%,rgba(60,255,200,.5) 52%,rgba(70,150,255,.5) 61%,transparent 78%) var(--hx) var(--hy)/260% 260% no-repeat,
-   radial-gradient(circle at var(--hx) var(--hy),rgba(246,240,228,.5),transparent 42%)}
-.fb-campo{position:relative;aspect-ratio:1121/1403;border:3px solid var(--fb-tratto);border-radius:10px;background:repeating-linear-gradient(-56deg,var(--c2) 0 24px,var(--fb-carta) 24px 48px)}
-.fb-valore{position:absolute;z-index:2;left:10px;top:6px;font:900 calc(var(--fb-w) * .124)/1 var(--f-display);font-stretch:100%;font-variation-settings:"wdth" 100;letter-spacing:-.02em;text-shadow:2px 2px 0 var(--fb-carta),-2px -2px 0 var(--fb-carta),2px -2px 0 var(--fb-carta),-2px 2px 0 var(--fb-carta)}
-.fb-riga{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
-.fb-luogo{flex:none;padding:.35em .5em;border:2px solid var(--fb-tratto);border-radius:5px;font:500 max(9px,calc(var(--fb-w) * .032))/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
-/* il disegno a incisione: inchiostro colorato, ombre, carta chiara */
-.fb-ritaglio{position:absolute;inset:0;z-index:1;clip-path:inset(-40% 0 0 0 round 0 0 7px 7px)}
-.charlie-disegno{position:absolute;left:-12.5%;bottom:-10%;width:125%;aspect-ratio:1121/1403}
-.charlie-disegno > *{position:absolute;inset:0;width:100%;height:100%;display:block}
-.charlie-inchiostro{background:#1E1F24;transition:background-color .7s ease;-webkit-mask:url(img/charlie-sagoma.webp) center/100% 100% no-repeat;mask:url(img/charlie-sagoma.webp) center/100% 100% no-repeat}
-.charlie-carta{background:#F4F1EC;transition:background-color .7s ease;-webkit-mask:url(img/charlie-carta.webp) center/100% 100% no-repeat;mask:url(img/charlie-carta.webp) center/100% 100% no-repeat}
-.fb-etichetta{display:grid;gap:calc(var(--fb-w) * .02);padding-top:calc(var(--fb-w) * .028)}
-.fb-riga > b{font:800 max(11px,calc(var(--fb-w) * .05))/1 var(--f-display);font-stretch:100%;font-variation-settings:"wdth" 100;text-transform:uppercase;letter-spacing:-.005em}
-.fb-barra{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.5em .7em;border-radius:4px;background:var(--ink);color:#F6F0E4;font:500 max(11px,calc(var(--fb-w) * .04))/1.1 var(--f-testo);white-space:nowrap;transition:background-color .7s ease}
-.fb-barra b{font-weight:700}
-.fb-stelle{font-size:.85em;letter-spacing:.25em}
-/* Charlie fa un piccolo salto a ogni tinta, il francobollo ondeggia */
-.salto-a{animation:saltoA .6s cubic-bezier(.3,.7,.3,1)}
-.salto-b{animation:saltoB .6s cubic-bezier(.3,.7,.3,1)}
-@keyframes saltoA{35%{transform:perspective(900px) rotateX(var(--ty)) rotateY(var(--tx)) rotate(1deg) translateY(-14px) scale(1.02)}}
-@keyframes saltoB{35%{transform:perspective(900px) rotateX(var(--ty)) rotateY(var(--tx)) rotate(1deg) translateY(-14px) scale(1.02)}}
-/* adesivi attaccati sul francobollo */
-.adesivo{position:absolute;z-index:3;margin:0;pointer-events:none;color:var(--fb-tratto)}
-.battuta{left:-11%;bottom:31%;max-width:64%;display:grid;justify-items:center;gap:2px;padding:.4em .7em .5em;border-radius:.8em;font-size:calc(var(--fb-w) * .058);background:#F6F0E4;text-align:center;box-shadow:0 0 0 3px var(--fb-tratto),6px 7px 0 0 var(--fb-tratto);transform:rotate(-8deg)}
-.battuta span{font:400 1.45em/1 "Yellowtail",cursive;color:var(--ink);transition:color .7s ease}
-.battuta b{font:900 1em/.95 var(--f-display);font-stretch:100%;font-variation-settings:"wdth" 100;text-transform:uppercase;letter-spacing:-.01em}
-.battuta.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-@keyframes pop{0%{transform:rotate(-8deg) scale(.5)}100%{transform:rotate(-8deg) scale(1)}}
-@media (min-width:901px){.pelo{left:7px}}
+/* la chat al posto del francobollo di Charlie (componenti/chat-bottega.js): titolo sopra, foglio sotto */
+.frase{width:100%;display:grid;gap:8px;text-align:center}
+.frase h2{margin:0;color:var(--c3);font:400 clamp(34px,4vw,60px)/.95 "DM Serif Display",Georgia,serif;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 3px 20px color-mix(in oklab,var(--c1) 75%,transparent)}
+chat-bottega{display:block;width:100%;max-width:560px}
+/* finché il componente non è caricato: lo stesso spazio, così la testata non salta */
+@media (min-width:901px){chat-bottega:not(:defined){height:calc(164px + clamp(84px,15svh,128px) - 10px)}}
 /* testata: tutto un po' spostato a destra, lontano dal bordo sinistro */
 @media (min-width:901px){.hero{padding-left:calc(var(--gutter) + 7vw)}}
-/* computer: le due colonne sullo stesso asse, Charlie centrato e non più grande del titolo */
+/* computer: le due colonne sullo stesso asse */
 @media (min-width:901px){
-  .hero{--cane-h:min(calc(60vh - 110px),500px);padding-block:96px 32px;gap:clamp(32px,4vw,72px)}
+  .hero{padding-block:96px 32px;gap:clamp(32px,4vw,72px)}
   .hero-testo{padding:0;gap:24px}
   .hero h1{font-size:clamp(30px,4.2vw,70px)}
   .hero-testo > p:not(.indirizzo):not(.orari-testata){font-size:clamp(17px,1.35vw,21px)}
   .hero-testo .indirizzo{margin-top:8px}
   .hero-destra{align-self:center;gap:10px;padding-bottom:0}
-  .frase h2{font-size:min(calc(var(--fb-w) * .175),70px);margin:4px 0 10px}
-  .frase p{font-size:max(18px,min(calc(var(--fb-w) * .07),26px))}
-  .hero .charlie{margin:18px 0 14px}
 }
-.pelo{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.pelo button{all:unset;display:block;flex:none;width:38px;height:38px;box-sizing:border-box;border-radius:11px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(246,240,228,.22);transition:transform .2s var(--ease),box-shadow .2s var(--ease);touch-action:manipulation}
-.pelo button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bianco),0 0 0 5px var(--inchiostro);transform:translateY(-3px)}
-@media (hover:hover) and (pointer:fine){.pelo button:hover{transform:translateY(-3px)}}
-.pelo button:focus-visible{outline:3px solid var(--inchiostro);outline-offset:5px}
 /* lo stato del negozio è già nella testata: nel menu ricompare quando si scende */
 .menu-stato{transition:opacity .3s var(--ease)}
 .in-testata .menu-stato{opacity:0;pointer-events:none}
@@ -496,7 +448,7 @@ body:not(.spazio) .hero.mazzo{z-index:4}
   .tav-chips button{flex:1 1 0;min-width:0;width:auto;height:auto;aspect-ratio:1;border-radius:clamp(8px,2.6vw,12px)}
   .voci{display:none}
   .stato.menu-stato{display:none}
-  .hero{flex-direction:column;gap:8px;padding-block:96px 0;--cane-h:min(104vw,470px);
+  .hero{flex-direction:column;gap:8px;padding-block:96px 0;
     background:linear-gradient(180deg,var(--c1) 0,var(--c1) 700px,color-mix(in oklab,var(--c1) 55%,transparent) 860px,transparent 1040px),
      linear-gradient(0deg,color-mix(in oklab,var(--c1) 45%,transparent) 0,transparent 160px),
      radial-gradient(70% 28% at 50% 80%,color-mix(in oklab,var(--c3) 45%,transparent) 0%,transparent 72%),
@@ -512,12 +464,6 @@ body:not(.spazio) .hero.mazzo{z-index:4}
   .hero .azioni{flex-wrap:nowrap;gap:10px;align-self:stretch}
   .hero .azioni .btn{flex:1 1 auto;justify-content:center;padding:15px 14px;font-size:15px}
   .solo-stretto{display:inline}
-  .pelo{max-width:none;flex-wrap:nowrap;gap:6px}
-  .pelo button{width:min(40px,calc((100vw - 2 * var(--gutter) - 42px) / 8));height:auto;aspect-ratio:1;border-radius:10px}
-  .battuta{left:-6px}
-  .frase p{font-size:clamp(19px,5.4vw,24px)}
-  .frase h2{font-size:min(calc(var(--fb-w) * .21),11.5vw)}
-  .frase{transform:rotate(-2deg)}
   .campionario{min-height:0;justify-content:flex-start;padding-block:88px 72px}
   .camp-testa p{font-size:17px}
   .dati > div{grid-template-columns:1fr;gap:4px;padding:16px 0}
@@ -597,9 +543,8 @@ body.spazio{overscroll-behavior:none}
 @media (max-width:420px){.destra .btn span{display:none}}
 @media (max-width:345px){.orari{padding:20px 14px}.orari td{padding-inline:3px}.orari td.mono{font-size:12px}}
 
-/* ===== Telefono: testata essenziale e banda di Charlie che si apre ===== */
-.btn-icona,.banda-invito,.banda-breve,.testa,.banda-piede,.banda-tocco{display:none}
-.frase h2 span.solo-stretto{display:none}
+/* ===== Telefono: testata essenziale ===== */
+.btn-icona{display:none}
 button.stato{font:inherit;font-size:15px;font-weight:500;border:0;color:inherit;cursor:default;margin:0}
 /* stato del negozio: tocchi la pastiglia e si aprono gli orari (computer e telefono) */
 .stato-box{display:grid;justify-items:start;border-radius:22px;background:rgba(246,240,228,.18)}
@@ -635,25 +580,18 @@ blister-shop:not(:defined){display:block;width:360px;max-width:100%;aspect-ratio
   .destra .btn.mappa span{display:none}
   /* testata: solo stato, titolo e testo */
   .hero .azioni,.hero-testo .indirizzo{display:none}
-  /* telefono: il blister dello shop è appeso sotto la banda di Charlie, al centro, appoggiato al bordo basso del francobollo;
-     a sinistra restano "Che colore gli diamo?" e "Prova". Aprendo la banda per il colore il blister resta, appeso sotto le tinte;
-     toccando Charlie la banda si richiude e il blister torna sotto il francobollo, nel colore scelto */
-  .hero .hero-destra .card-shop{display:block;position:absolute;z-index:2;   /* davanti a Charlie */left:50%;top:calc(100% - 18px);translate:-50% 0;
-    width:360px;scale:.88;rotate:-2deg;transform-origin:50% 0;transition:opacity .3s ease,visibility .3s,top .55s cubic-bezier(.3,.7,.2,1)}   /* rimpicciolito tutto in proporzione, testi compresi */
-  @media (min-width:430px){.hero .hero-destra .card-shop{scale:1}}
-  /* lo spazio sotto la banda per il blister appeso è il margine basso della banda (misuraBanda lo tiene fuori dall'altezza) */
-  .hero .hero-destra.aperta .card-shop{top:calc(100% + 14px)}
+  /* telefono: sotto la chat, al centro, il cartellino dello shop */
+  .hero .hero-destra .card-shop{margin:0 auto;width:360px;max-width:100%}
   .hero{padding-block:82px 0;gap:0;min-height:100svh;
     background:linear-gradient(180deg,color-mix(in oklab,var(--c1) 92%,transparent) 0%,color-mix(in oklab,var(--c1) 72%,transparent) 42%,color-mix(in oklab,var(--c1) 40%,transparent) 100%),
      radial-gradient(240px 230px at calc(100% - 70px) calc(100% - 150px),color-mix(in oklab,var(--c3) 62%,transparent) 0%,transparent 75%),
      linear-gradient(180deg,var(--c1) 0,var(--c2) 70%,var(--c3) 100%),
      url(img/negozio-grigio.webp) 50% 100%/cover no-repeat;
     background-blend-mode:normal,normal,multiply,normal}
-  .hero-testo{flex:none;justify-content:flex-start;padding:4px 0 24px;gap:16px}
+  .hero-testo{flex:none;justify-content:flex-start;padding:4px 0 56px;gap:16px}   /* sotto: i 32px di cui scendono titolo e testo, più lo stacco dalla chat */
   .hero .hero-testo > h1,.hero .hero-testo > p:not(.indirizzo):not(.orari-testata){transform:translateY(32px)}
   .hero-testo .stato-box{margin-top:16px;margin-bottom:-12px}
-  .hero .hero-destra{margin-top:auto;margin-bottom:36px}
-  .hero .hero-destra:not(.aperta){overflow:visible}
+  .hero .hero-destra{margin-top:auto;padding-bottom:28px;gap:18px}
   .stato-box{display:grid;justify-items:center;border-radius:22px;background:rgba(246,240,228,.18);transition:border-radius .3s ease}
   .hero .stato-box .stato{background:none;cursor:pointer;touch-action:manipulation}
   .stato .freccia{display:block;width:16px;height:16px;margin-left:2px;transition:transform .3s ease}
@@ -666,82 +604,6 @@ blister-shop:not(:defined){display:block;width:360px;max-width:100%;aspect-ratio
   .orari-pill dt{font-weight:600}
   .orari-pill dd{margin:0}
   .hero-testo > p:not(.indirizzo):not(.orari-testata){font-size:16px;line-height:1.5}
-  /* la banda di Charlie, chiusa: titolo a sinistra, testa che sborda a destra */
-  .hero .hero-destra{position:relative;display:block;flex:none;align-self:stretch;height:var(--banda-h,330px);margin:0 calc(-1 * var(--gutter)) 164px;padding:0;overflow:hidden;
-    background:none;transition:height .55s cubic-bezier(.3,.7,.2,1)}
-  .hero .hero-destra .frase{position:absolute;z-index:2;left:22px;top:52px;width:47%;max-width:none;display:grid;gap:12px;justify-items:start;text-align:left;
-    transform:rotate(-7deg);transform-origin:0 50%;transition:left .55s cubic-bezier(.3,.7,.2,1),top .55s cubic-bezier(.3,.7,.2,1),width .55s,transform .55s cubic-bezier(.3,.7,.2,1)}
-  .hero .hero-destra .frase h2{display:block;margin:0;font-size:clamp(28px,8.2vw,34px);line-height:.92;text-transform:none;letter-spacing:-.01em;transform:none;white-space:normal}
-  .hero .hero-destra .frase h2 > span{display:inline;white-space:normal}
-  .hero .hero-destra .frase h2 span{white-space:normal}
-  .hero .hero-destra .frase h2 span.solo-stretto{display:inline}
-  .hero .hero-destra .scintilla{display:none}
-  .hero .hero-destra .frase p{display:block;margin:0;font-size:15px;line-height:1.25;max-width:none;text-align:inherit;transform:none}
-  .hero .hero-destra .frase p span{display:block;white-space:normal}
-  .testa,.hero-destra .banda-tinta{display:none!important}
-  .hero .hero-destra .charlie{position:absolute;z-index:1;margin:0;width:224px;right:-72px;top:22px;rotate:-10deg;
-    transition:width .55s cubic-bezier(.3,.7,.2,1),right .55s cubic-bezier(.3,.7,.2,1),top .55s cubic-bezier(.3,.7,.2,1),rotate .55s cubic-bezier(.3,.7,.2,1),transform .6s var(--ease);
-    animation:sbircia 1.4s cubic-bezier(.3,.7,.3,1) .5s both}
-  .hero .hero-destra .charlie .battuta{font-size:14px}
-  .hero .hero-destra .charlie{transform:rotate(-2deg)!important}
-  @media (min-width:430px){.hero .hero-destra{margin-bottom:186px}}
-
-  /* banda più vicina al paragrafo; sui telefoni bassi meno, se no Charlie tocca il testo */
-  .hero .hero-destra{translate:0 -10px}
-  @media (min-height:700px){.hero .hero-destra{translate:0 -30px}}
-  /* banda chiusa: testo breve, francobollo più ruotato, Charlie dritto e più grande, senza targhette */
-  .banda-breve{display:grid;position:absolute;z-index:2;left:clamp(20px,5vw,44px);top:auto;bottom:calc(var(--banda-h,330px) * .26 + clamp(56px,13vw,92px) - 30px);width:max-content;max-width:60%;margin:0;gap:clamp(8px,1.6vw,14px);transform:rotate(-7deg);transform-origin:0 50%;transition:opacity .3s ease}
-  .banda-breve b{white-space:nowrap;font:400 clamp(28px,7.6vw,56px)/1 "DM Serif Display",Georgia,serif;color:var(--c3);transition:color .9s ease}
-  .banda-breve span{white-space:nowrap;font:italic 400 clamp(16px,4.2vw,26px)/1.2 "Instrument Serif",Georgia,serif;color:#F6F0E4}
-  .hero .hero-destra:not(.aperta) .frase{opacity:0;visibility:hidden}
-  .hero .hero-destra.aperta .banda-breve{opacity:0;visibility:hidden}
-  .hero .hero-destra .frase{transition:opacity .35s ease .2s,left .55s cubic-bezier(.3,.7,.2,1),top .55s cubic-bezier(.3,.7,.2,1),width .55s,transform .55s cubic-bezier(.3,.7,.2,1)}
-  .hero .hero-destra .banda-invito{top:auto;bottom:calc(var(--banda-h,330px) * .26 - 30px);left:clamp(28px,7vw,56px);padding:clamp(9px,2.2vw,14px) clamp(16px,3.9vw,24px);font-size:clamp(12px,2.9vw,16px)}
-  .hero .hero-destra:not(.aperta) .charlie{rotate:-13deg;width:clamp(188px,calc(var(--banda-h,330px) * .52),248px);right:-22px;top:auto;bottom:56px}   /* staccato dal blister appeso sotto */
-  .hero .hero-destra:not(.aperta) .fb-etichetta{display:none}
-  .hero .hero-destra:not(.aperta) .fb-ritaglio{clip-path:inset(-40% -40% 0 0 round 0 0 7px 7px)}
-  .hero .hero-destra:not(.aperta) .fb-valore,.hero .hero-destra:not(.aperta) .fb-etichetta,.hero .hero-destra:not(.aperta) .battuta{opacity:0;visibility:hidden}
-  .hero .hero-destra .fb-valore,.hero .hero-destra .fb-etichetta,.hero .hero-destra .battuta{transition:opacity .3s ease}
-  .hero .hero-destra:not(.aperta) .charlie-disegno{rotate:17deg;scale:1.5;translate:-9% 9%;transition:rotate .55s cubic-bezier(.3,.7,.2,1),scale .55s cubic-bezier(.3,.7,.2,1),translate .55s}
-  .hero .hero-destra .charlie-disegno{transition:rotate .55s cubic-bezier(.3,.7,.2,1),scale .55s cubic-bezier(.3,.7,.2,1),translate .55s}
-  .hero .hero-destra.aperta .charlie{width:260px;right:calc(50% - 130px);top:176px;rotate:0deg;animation:none}
-  .hero .hero-destra .banda-piede{justify-content:flex-end}
-  /* apertura fluida: niente transizioni di misure, solo trasformazioni animate da JS */
-  .hero .hero-destra.flip,.hero .hero-destra.flip .charlie{transition:none!important}
-  .hero .hero-destra.flip .frase{transition:opacity .35s ease .25s!important}
-  .hero .hero-destra.flip .charlie{will-change:translate,scale,rotate}
-  .banda-invito{display:inline-block;position:absolute;z-index:2;left:30px;top:244px;padding:9px 16px;border-radius:999px;background:var(--c3);color:var(--c1);font:700 12px/1 var(--f-testo);letter-spacing:.12em;text-transform:uppercase;rotate:-7deg;box-shadow:0 10px 20px -12px rgba(0,0,0,.6);transition:opacity .3s ease}
-  .testa{display:block;position:absolute;z-index:1;width:270px;aspect-ratio:270/290;right:-60px;top:10px;rotate:-12deg;
-    transition:width .55s cubic-bezier(.3,.7,.2,1),right .55s cubic-bezier(.3,.7,.2,1),top .55s cubic-bezier(.3,.7,.2,1),rotate .55s cubic-bezier(.3,.7,.2,1);
-    animation:sbircia 1.4s cubic-bezier(.3,.7,.3,1) .5s both}
-  .testa-disegno{position:absolute;left:-28%;top:-7%;width:137%;aspect-ratio:1121/1403;-webkit-mask-image:linear-gradient(180deg,#000 50%,rgba(0,0,0,.5) 62%,transparent 72%);mask-image:linear-gradient(180deg,#000 50%,rgba(0,0,0,.5) 62%,transparent 72%)}
-  .testa-disegno > *{position:absolute;inset:0;width:100%;height:100%;display:block}
-  @keyframes sbircia{0%{translate:240px 0;rotate:-2deg}55%{translate:-8px 0;rotate:-20deg}75%{translate:4px 0;rotate:-10deg}100%{translate:0 0;rotate:-13deg}}
-  .testa-fumetto{position:absolute;z-index:3;left:-6%;bottom:30%;margin:0;display:grid;justify-items:center;gap:2px;padding:7px 12px 8px;border-radius:14px;background:#F6F0E4;color:#1E1F24;text-align:center;
-    box-shadow:0 0 0 3px #1E1F24,5px 6px 0 #1E1F24;rotate:-8deg;opacity:0;scale:.6;transition:opacity .3s ease,scale .3s cubic-bezier(.3,1.6,.5,1)}
-  .testa-fumetto span{font:400 24px/1 "Yellowtail",cursive}
-  .testa-fumetto b{font:900 15px/.95 var(--f-display);font-stretch:100%;font-variation-settings:"wdth" 100;text-transform:uppercase}
-  .banda-piede{display:flex;position:absolute;z-index:2;left:20px;right:20px;bottom:86px;justify-content:space-between;align-items:center;color:#F6F0E4;font-size:15px;opacity:0;visibility:hidden;transition:opacity .3s ease}
-  .banda-chiudi{all:unset;cursor:pointer;font-weight:600;padding:10px 4px;text-decoration:underline;text-underline-offset:4px}
-  .banda-chiudi:focus-visible{outline:3px solid #F6F0E4;outline-offset:2px;border-radius:6px}
-  .hero .hero-destra .pelo{position:absolute;z-index:2;left:20px;right:20px;bottom:22px;max-width:none;display:grid;grid-template-columns:repeat(8,1fr);gap:8px;opacity:0;visibility:hidden;transition:opacity .3s ease}
-  .hero .hero-destra .pelo button{width:auto;height:auto;aspect-ratio:1;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(246,240,228,.75);transform:none}
-  .hero .hero-destra .pelo button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px rgba(246,240,228,.75),0 0 0 3px var(--c1),0 0 0 6px var(--c3)}
-  .banda-tocco{display:block;position:absolute;inset:0;z-index:4;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .banda-tocco:focus-visible{outline:3px solid #F6F0E4;outline-offset:-6px;border-radius:12px}
-  /* aperta: testo in alto al centro, testa al centro con il fumetto, tinte in fondo */
-  .hero .hero-destra.aperta{height:672px}
-  /* telefoni stretti: colori più vicini al francobollo (distanza circa dimezzata) */
-  @media (max-width:399px){.hero .hero-destra.aperta{height:638px}}
-  .hero .hero-destra.aperta .frase{left:50%;top:46px;width:88%;justify-items:center;text-align:center;transform:translateX(-50%) rotate(-2deg);transform-origin:50% 50%}
-  .hero-destra.aperta .banda-invito{opacity:0;pointer-events:none}
-  .hero-destra.aperta .testa{width:300px;right:calc(50% - 150px);top:150px;rotate:0deg;animation:none}
-  .hero-destra.aperta.nero .testa-fumetto{opacity:1;scale:1}
-  .hero-destra.aperta .banda-piede,.hero .hero-destra.aperta .pelo{opacity:1;visibility:visible;transition-delay:.25s}
-  .hero-destra.aperta .banda-tocco{display:none}
-  /* aperta: il blister pende sotto le tinte, fuori dalla banda; più spazio sotto per non tagliarlo */
-  .hero .hero-destra.aperta{overflow:visible;margin-bottom:200px}
-  @media (min-width:430px){.hero .hero-destra.aperta{margin-bottom:222px}}
 }
 /* ===== Linea delle sezioni sul bordo destro: un filo con un puntino per sezione, anello su quello attivo ===== */
 .rotaia{--passo:min(52px,calc((100svh - 220px)/6));--asse:17px;--oltre:46px;--segno:var(--bianco);position:fixed;z-index:9;right:0;top:50%;width:34px;margin-top:calc(var(--passo)*-3 + 20px);color:var(--segno);filter:drop-shadow(0 0 2px rgba(21,23,28,.35));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:color .35s ease}
@@ -802,7 +664,7 @@ body.finestra-aperta .rotaia{visibility:hidden}
         <span class="riga"><span>colorificio</span></span>
         <span class="riga"><span>a Strudà.</span></span>
       </h1>
-      <p>Dal 1986 trovi al banco viteria, utensili, materiale elettrico ed edile. Al tintometro prepariamo pitture e smalti nella tinta che vuoi: provane qualcuna <span class="solo-largo">qui accanto</span><span class="solo-stretto">nel colorificio, qui più giù</span>.</p>
+      <p>Dal 1986 trovi al banco viteria, utensili, materiale elettrico ed edile. Al tintometro prepariamo pitture e smalti nella tinta che vuoi: provane qualcuna nel colorificio, qui più giù.</p>
       <div class="azioni">
         <a class="btn bianco" href="#colorificio">Scopri il colorificio</a>
         <a class="btn contorno" href="tel:+393204173656"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Chiama<span class="solo-largo"> 320 417 3656</span></a>
@@ -814,32 +676,9 @@ body.finestra-aperta .rotaia{visibility:hidden}
     </div>
     <div class="hero-destra">
       <div class="frase">
-        <h2 id="t-charlie"><span>Charlie<svg class="scintilla s1" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0C21 13 27 19 40 20 27 21 21 27 20 40 19 27 13 21 0 20 13 19 19 13 20 0Z"/></svg><svg class="scintilla s2" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0C21 13 27 19 40 20 27 21 21 27 20 40 19 27 13 21 0 20 13 19 19 13 20 0Z"/></svg></span> <span>vuole cambiare<span class="solo-stretto"> colore</span><svg class="scintilla s3" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0C21 13 27 19 40 20 27 21 21 27 20 40 19 27 13 21 0 20 13 19 19 13 20 0Z"/></svg></span></h2>
-        <p><span>Scegli tu per lui.</span> <span>Se ti piace, lo facciamo anche per casa tua.</span></p>
+        <h2>Che cosa ti serve?</h2>
       </div>
-      <figure class="charlie" id="francobollo">
-        <div class="fb-campo">
-          <span class="fb-valore" aria-hidden="true">86</span>
-          <div class="fb-ritaglio">
-          <div class="charlie-disegno" id="charlie" role="img" aria-label="Disegno a incisione di Charlie, il labrador del negozio, colorato in Nero">
-            <div class="charlie-inchiostro"></div>
-            <img src="img/charlie-ombra.webp" alt="" width="1121" height="1403">
-            <div class="charlie-carta"></div>
-          </div>
-          </div>
-        </div>
-        <p class="adesivo battuta" id="battuta" aria-live="polite"><span>Nero?</span><b>Che noia!</b></p>
-        <figcaption class="fb-etichetta"><span class="fb-riga"><b>Charlie, cane di bottega</b></span><span class="fb-barra"><span>Tinta: <b id="charlie-nome">Nero</b></span><span class="fb-stelle" aria-hidden="true">★★★</span></span></figcaption>
-      </figure>
-      <p class="banda-breve" aria-hidden="true"><b>Che colore<br>gli diamo?</b><span>Tocca e scegli tu.</span></p>
-      <span class="banda-invito" aria-hidden="true">Prova →</span>
-      <div class="testa" aria-hidden="true">
-        <div class="testa-disegno"><div class="charlie-inchiostro"></div><img src="img/charlie-ombra.webp" alt="" width="1121" height="1403"><div class="charlie-carta"></div></div>
-        <p class="testa-fumetto"><span>Nero?</span><b>Che noia!</b></p>
-      </div>
-      <div class="banda-piede"><span class="banda-tinta" aria-live="polite">Tinta: <b>Nero</b></span></div>
-      <div class="pelo" id="pelo" role="group" aria-labelledby="t-charlie"></div>
-      <div class="banda-tocco" role="button" tabindex="0" aria-expanded="false" aria-controls="pelo" aria-label="Tocca Charlie per scegliere il colore del suo pelo"></div>
+      <chat-bottega servizio="https://consigli.tadsdcz50.com" servizio-prova="http://localhost:5195" whatsapp="393204173656"></chat-bottega>
     </div>
   </section>
 
@@ -1055,150 +894,19 @@ const oggi = oraRoma().g;
 aggiornaStato(); setInterval(aggiornaStato, 60000);
 
 
-/* ---------- Testata: il pelo di Charlie ---------- */
-// nome, inchiostro del disegno, carta, cielo [alto, centro, orizzonte]: tinte scure, che sul disegno rendono
-// Charlie parte nero (il suo vero colore) e il nero non è tra le tinte da scegliere
-const BATTUTE = {'Nero':['Nero?','Che noia!'],'Rosso Edil Market':['Rosso','di casa!'],'Blu notte':['Elegante','anche al parco'],'Verde bosco':['Mimetico','tra gli ulivi'],'Prugna':['Molto chic,','molto bau'],'Petrolio':['Profondo','come il mare'],'Cioccolato':['Goloso','ma non si mangia'],'Ruggine':['Vissuto,','ma con stile'],'Ocra scura':['Color','terra del Sud']};
-const BASE = ['Nero','#1E1F24','#F4F1EC',['#8F5600','#F2B630','#FFF0BF']];
-const PELO = [
-  ['Rosso Edil Market','#8C1710','#F3E8DE',['#1F5CC9','#6FA0F0','#FFD9B8']],
-  ['Blu notte','#1F2E5A','#E6EAF2',['#B3261E','#FF7A59','#FFE2D6']],
-  ['Verde bosco','#1E4A2B','#E5EEE6',['#B8326E','#EC7FB0','#FFDDEA']],
-  ['Prugna','#4B1D50','#EFE5EF',['#3D7314','#8CC63F','#EEF8DD']],
-  ['Petrolio','#0E4A5A','#E2EEF0',['#BF4210','#FF9A52','#FFE3B8']],
-  ['Cioccolato','#4A2A1A','#F1E8E1',['#1F6E8C','#4FB3D9','#D6F1FF']],
-  ['Ruggine','#8A3510','#F6E9DF',['#0E6F78','#3FB0AA','#CFF0E8']],
-  ['Ocra scura','#6E4F0E','#F4EDDC',['#3B2EA8','#8F7BEA','#E8E2FF']]
-];
-const heroEl = document.querySelector('.hero'), charlieEl = document.getElementById('charlie');
-const inchiostroEl = charlieEl.querySelector('.charlie-inchiostro'), cartaEl = charlieEl.querySelector('.charlie-carta');
-const testaInk = document.querySelector('.testa .charlie-inchiostro'), testaCarta = document.querySelector('.testa .charlie-carta'), bandaEl = document.querySelector('.hero-destra'), bandaTinta = document.querySelector('.banda-tinta b');
-// telefono: il cartellino dello shop va nella banda di Charlie (sul computer resta sotto l'indirizzo)
-if (MOBILE()) { const cartellino = document.querySelector('.hero-testo .card-shop'); if (cartellino) bandaEl.insertBefore(cartellino, bandaEl.querySelector('.banda-tocco')); }
-const nomeCharlie = document.getElementById('charlie-nome'), figEl = document.getElementById('francobollo'), battutaEl = document.getElementById('battuta');
-let cielo = BASE[3], salti = 0;
-const peloBtn = PELO.map(([nome, ink], i) => {
-  const b = document.createElement('button'); b.type = 'button'; b.style.background = ink; b.title = nome;
-  b.setAttribute('aria-label', nome); b.setAttribute('aria-pressed', 'false');
-  b.addEventListener('click', () => colora(i));
-  document.getElementById('pelo').appendChild(b); return b;
-});
-function colora(i){
-  // un secondo tocco sulla tinta scelta riporta Charlie al suo nero
-  if (i >= 0 && peloBtn[i].getAttribute('aria-pressed') === 'true') i = -1;
-  const [nome, ink, carta, c] = i < 0 ? BASE : PELO[i];
-  peloBtn.forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
-  ['--c1','--c2','--c3'].forEach((v, k) => heroEl.style.setProperty(v, c[k]));
-  inchiostroEl.style.backgroundColor = testaInk.style.backgroundColor = ink; cartaEl.style.backgroundColor = testaCarta.style.backgroundColor = carta;
-  bandaTinta.textContent = nome; bandaEl.classList.toggle('nero', i < 0); figEl.style.setProperty('--ink', ink); heroEl.style.setProperty('--ink', ink);
-  const [b1, b2] = BATTUTE[nome]; battutaEl.children[0].textContent = b1; battutaEl.children[1].textContent = b2;
-  battutaEl.classList.remove('pop'); void battutaEl.offsetWidth; battutaEl.classList.add('pop');
-  // il colorificio prende lo stesso colore scelto per Charlie
-  document.documentElement.style.setProperty('--tinta', ink);
-  // la card dello shop prende il colore del pelo; con il nero diventa bianca
-  const cardShop = document.querySelector('blister-shop'); if (cardShop) { cardShop.setAttribute('colore', ink); cardShop.toggleAttribute('chiaro', i < 0); }
-  document.dispatchEvent(new CustomEvent('tinta-charlie'));
-  nomeCharlie.textContent = nome; cielo = c;
-  charlieEl.setAttribute('aria-label', `Disegno a incisione di Charlie, il labrador del negozio, colorato in ${nome}`);
-  // Charlie fa un piccolo salto a ogni tinta
-  salti++; figEl.classList.remove('salto-a','salto-b'); figEl.classList.add(salti % 2 ? 'salto-a' : 'salto-b');
-}
-/* Telefono: la pillola dello stato mostra gli orari, la banda di Charlie si apre al tocco */
-bandaEl.classList.add('nero');
-// da chiusa la banda arriva fino in fondo al primo schermo
-function misuraBanda(){ if (!MOBILE() || bandaEl.classList.contains('aperta')) return; bandaEl.style.setProperty('--banda-h', Math.max(360, Math.min(440, Math.round(innerHeight - bandaEl.offsetTop - parseFloat(getComputedStyle(bandaEl).marginBottom)))) + 'px'); }
-misuraBanda(); addEventListener('load', misuraBanda); if (document.fonts) document.fonts.ready.then(() => { misuraBanda(); dispatchEvent(new Event('resize')); });
-let bandaRs; addEventListener('resize', () => { clearTimeout(bandaRs); bandaRs = setTimeout(misuraBanda, 120); });
+/* ---------- Testata ---------- */
+const destraEl = document.querySelector('.hero-destra');
+const cielo = ['#8F5600','#F2B630','#FFF0BF'];   // alto, centro, orizzonte: gli stessi --c1, --c2, --c3 della testata
+// telefono: il cartellino dello shop va sotto la chat (sul computer resta sotto l'indirizzo)
+if (MOBILE()) { const cartellino = document.querySelector('.hero-testo .card-shop'); if (cartellino) destraEl.append(cartellino); }
+// telefono: con la chat aperta la pagina dietro sta ferma
+customElements.whenDefined('chat-bottega').then(C => { const v = document.querySelector('.voci'); C.lente?.(document.body, v, 24, 24, 'piega-voci'); });   // i bordi del vetro nella barra in cima
+document.addEventListener('chat-aperta', () => { document.body.classList.add('finestra-aperta'); window.__lenis && window.__lenis.stop(); });
+document.addEventListener('chat-chiusa', () => { document.body.classList.remove('finestra-aperta'); window.__lenis && window.__lenis.start(); });
+/* La pillola dello stato mostra gli orari */
 (function(){
   const box = document.getElementById('stato-box'), btn = box.querySelector('.stato');
   btn.addEventListener('click', () => { const ap = !box.classList.contains('aperto'); box.classList.toggle('aperto', ap); btn.setAttribute('aria-expanded', ap ? 'true' : 'false'); });
-  const tocco = bandaEl.querySelector('.banda-tocco'), chiudi = bandaEl.querySelector('.banda-chiudi');
-  function dopo(fn){ let fatto = false; const f = () => { if (fatto) return; fatto = true; fn(); }; bandaEl.addEventListener('transitionend', e => { if (e.target === bandaEl && e.propertyName === 'height') f(); }, {once:true}); setTimeout(f, 700); }
-  // aprendo e chiudendo la banda il blister appeso prende un colpetto, come quando cambia la tinta
-  const botta = () => { const bl = bandaEl.querySelector('blister-shop'); if (bl && bl.colpisci) bl.colpisci(); };
-  function apri(){
-    if (bandaEl.classList.contains('aperta')) return;
-    botta();
-    const fb = bandaEl.querySelector('.charlie');
-    // FLIP: misuro il francobollo chiuso, apro di colpo, poi lo porto dalla vecchia posizione alla nuova solo con trasformazioni
-    const r0 = parseFloat(getComputedStyle(fb).rotate) || 0, w0 = fb.offsetWidth, h0 = fb.offsetHeight;
-    const cx0 = fb.offsetLeft + w0 / 2, cy0 = fb.offsetTop + h0 / 2;
-    bandaEl.classList.add('flip', 'aperta'); tocco.setAttribute('aria-expanded', 'true');
-    const w1 = fb.offsetWidth, tx1 = fb.offsetLeft + w1 / 2, ty1 = fb.offsetTop, s = w0 / w1, a = r0 * Math.PI / 180;
-    // il bordo alto del francobollo chiuso, ruotato attorno al suo centro
-    const dx = cx0 + (h0 / 2) * Math.sin(a) - tx1, dy = cy0 - (h0 / 2) * Math.cos(a) - ty1;
-    const anim = fb.animate ? fb.animate([
-      {translate: dx + 'px ' + dy + 'px', scale: String(s), rotate: r0 + 'deg', transformOrigin: '50% 0'},
-      {translate: '0px 0px', scale: '1', rotate: '0deg', transformOrigin: '50% 0'}
-    ], {duration: 650, easing: 'cubic-bezier(.3,.7,.2,1)'}) : null;
-    const fine = () => bandaEl.classList.remove('flip');
-    if (anim) anim.onfinish = anim.oncancel = fine; else fine();
-    // ricalcolo le animazioni della pagina subito, prima che parta il movimento, non a metà
-    dispatchEvent(new Event('resize'));   // la pagina ricalcola le tappe di scorrimento con la banda già aperta
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
-    requestAnimationFrame(() => {
-      if (document.body.classList.contains('spazio') && window.__lenis && window.__V) window.__lenis.scrollTo(window.__V.idx.heroFine * window.__V.seg, {duration:1, lock:true, force:true});
-      else bandaEl.scrollIntoView({behavior:'smooth', block:'center'});
-      const primo = bandaEl.querySelector('.pelo button'); if (primo && document.activeElement === tocco) primo.focus({preventScroll:true});
-    });
-  }
-  function chiudiBanda(){
-    bandaEl.classList.remove('aperta'); tocco.setAttribute('aria-expanded', 'false'); colora(-1);
-    dopo(() => { dispatchEvent(new Event('resize')); if (document.body.classList.contains('spazio') && window.__lenis) window.__lenis.scrollTo(0, {duration:.8, force:true}); });
-  }
-  // telefono: toccando di nuovo Charlie la banda si richiude, tenendo il colore scelto (il cartellino lo mostra)
-  function richiudi(){
-    if (!bandaEl.classList.contains('aperta')) return;
-    bandaEl.classList.remove('aperta'); tocco.setAttribute('aria-expanded', 'false'); botta();
-    // si ricalcola a banda già richiusa: misurata a metà chiusura, la testata scorrerebbe via come se fosse ancora aperta
-    // e sotto resterebbe un vuoto
-    if (document.body.classList.contains('spazio') && window.__lenis) window.__lenis.scrollTo(0, {duration:.8, force:true});
-    dopo(() => { dispatchEvent(new Event('resize')); if (window.ScrollTrigger) ScrollTrigger.refresh(); });
-  }
-  bandaEl.querySelector('.charlie').addEventListener('click', () => { if (MOBILE()) richiudi(); });
-  tocco.addEventListener('click', apri);
-  tocco.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apri(); } });
-  if (chiudi) chiudi.addEventListener('click', chiudiBanda);
-})();
-/* Francobollo che si inclina: col mouse sul computer, tenendo premuto e trascinando sul telefono */
-(function(){
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const f = figEl; let rientro;
-  function inclina(x, y){
-    const r = f.getBoundingClientRect();
-    const px = Math.max(0, Math.min(1, (x - r.left) / r.width)), py = Math.max(0, Math.min(1, (y - r.top) / r.height));
-    f.classList.add('inclina');
-    f.style.setProperty('--tx', ((px - .5) * 18).toFixed(2) + 'deg');
-    f.style.setProperty('--ty', ((.5 - py) * 14).toFixed(2) + 'deg');
-    f.style.setProperty('--hx', (px * 100).toFixed(1) + '%');
-    f.style.setProperty('--hy', (py * 100).toFixed(1) + '%');
-    f.style.setProperty('--holo', '1');
-    clearTimeout(rientro);
-  }
-  function riposa(){ f.classList.remove('inclina'); ['--tx','--ty'].forEach(v => f.style.setProperty(v, '0deg')); f.style.setProperty('--hx','50%'); f.style.setProperty('--hy','50%'); f.style.setProperty('--holo','0'); }
-  // computer: il francobollo segue il mouse quando ci passa sopra (e un po' intorno)
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    addEventListener('pointermove', e => {
-      const r = f.getBoundingClientRect(), m = 80;
-      if (e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m) inclina(e.clientX, e.clientY);
-      else { clearTimeout(rientro); rientro = setTimeout(riposa, 60); }
-    }, {passive:true});
-    document.addEventListener('mouseleave', riposa);
-  }
-  // telefono: tieni premuto un attimo sul francobollo, poi trascina
-  let attesa = null, attivo = false, sx = 0, sy = 0;
-  f.addEventListener('touchstart', e => {
-    const t = e.touches[0]; sx = t.clientX; sy = t.clientY;
-    attesa = setTimeout(() => { attivo = true; inclina(sx, sy); if (navigator.vibrate) navigator.vibrate(8); }, 220);
-  }, {passive:true});
-  f.addEventListener('touchmove', e => {
-    const t = e.touches[0];
-    if (attivo) { e.preventDefault(); inclina(t.clientX, t.clientY); }
-    else if (Math.hypot(t.clientX - sx, t.clientY - sy) > 10) { clearTimeout(attesa); }   // è uno scorrimento: la pagina scorre normale
-  }, {passive:false});
-  const fine = () => { clearTimeout(attesa); if (attivo) { attivo = false; riposa(); } };
-  f.addEventListener('touchend', fine); f.addEventListener('touchcancel', fine);
-  f.addEventListener('contextmenu', e => { if (attivo) e.preventDefault(); });
 })();
 // finché si è nella testata lo stato del negozio sta lì; nel menu ricompare quando si scende
 document.body.classList.add('in-testata');
@@ -1592,6 +1300,7 @@ if (SPAZIO) (function viaggio(){
     const id = dove(); if (id === qui) return;
     const prima = qui === null; qui = id;
     punti.forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    document.querySelector('chat-bottega')?.setAttribute('sezione', id);   // Vito nell'angolo propone un aiuto adatto
     if (prima) return;
     rot.classList.add('mostra'); clearTimeout(spegni); spegni = setTimeout(() => rot.classList.remove('mostra'), 1500);
   }
@@ -1748,18 +1457,19 @@ if (hasGsap && !RIDOTTO) {
     document.addEventListener('wheel', e => {
       if (finestraAperta()) return;
       if (Math.abs(e.deltaY) < 1) return;
+      if (e.target.closest('chat-bottega[scorre]')) return;   // dentro la chat si scorre la chat
       const tacca = Math.abs(e.deltaY) >= 60 && Number.isInteger(e.deltaY);
       passo(e, e.deltaY > 0 ? 1 : -1, tacca);
     }, {capture:true, passive:false});
     document.addEventListener('keydown', e => {
-      if (finestraAperta() || e.target.closest('input,textarea,select')) return;
+      if (finestraAperta() || e.target.closest('input,textarea,select,chat-bottega,.vito-angolo')) return;
       if (e.key === ' ' && e.target.closest('button,a')) return;   // lo spazio preme il bottone, non fa partire il viaggio
       const giu = ['ArrowDown','PageDown','ArrowRight'].includes(e.key) || (e.key === ' ' && !e.shiftKey), su = ['ArrowUp','PageUp','ArrowLeft'].includes(e.key) || (e.key === ' ' && e.shiftKey);
       if (giu) passo(e, 1, true); else if (su) passo(e, -1, true);
     }, {capture:true});
     // telefono: ogni passata del dito porta alla fermata successiva, come uno scatto della rotella
     let tY = null, tX = 0;
-    document.addEventListener('touchstart', e => { if (e.touches.length !== 1 || finestraAperta()) { tY = null; return; } tY = e.touches[0].clientY; tX = e.touches[0].clientX; }, {passive:true});
+    document.addEventListener('touchstart', e => { if (e.touches.length !== 1 || finestraAperta() || e.target.closest('chat-bottega[scorre]')) { tY = null; return; } tY = e.touches[0].clientY; tX = e.touches[0].clientX; }, {passive:true});
     document.addEventListener('touchmove', e => { if (tY !== null && e.cancelable) e.preventDefault(); }, {passive:false});
     document.addEventListener('touchend', e => {
       if (tY === null) return;
