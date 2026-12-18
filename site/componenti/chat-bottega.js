@@ -24,6 +24,8 @@
     reparti: 'Cerchi un attrezzo?',
     storia: 'Ti serve una vite?'
   };
+  /** Sul telefono Charlie sta nell'angolo anche nella testata, e lì si presenta. */
+  const SALUTO = 'Ciao, sono Charlie. Che cosa ti serve?';
   /** Le domande pronte dove si parla di colori; altrove valgono gli ESEMPI. */
   const ESEMPI_COLORE = ['Pitturare una stanza', 'C’è muffa sul muro', 'Ridipingere una ringhiera'];
   const LETTERE = 300;
@@ -191,14 +193,8 @@ input::placeholder{color:#6A707C;opacity:1}
 .manda{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--rosso);color:#fff;transition:transform .16s cubic-bezier(.23,1,.32,1)}
 .manda:active{transform:scale(.95)}
 .manda svg{width:20px;height:20px}
-.lancio{display:none}
 @media (max-width:900px){
-  .lancio{display:grid;gap:10px;position:relative;z-index:1}
-  .charlie{height:98px;gap:12px}.charlie p{font-size:15px;max-width:214px}
-  .campo{display:flex;align-items:center;gap:8px;width:100%;padding:6px 6px 6px 20px;border:0;border-radius:999px;position:relative;z-index:0;background:none;text-align:left;font-size:17px;color:#F6F0E4;text-shadow:0 1px 3px rgba(15,17,22,.5);box-shadow:0 18px 34px -20px rgba(22,24,29,.6)}${vetro('.campo', .04, 1.5, .7)}
-  .campo::after{display:none}
-  .campo span:first-child{flex:1}
-  .lancio .scelte button{min-height:36px;padding:6px 13px;font-size:14px;border:1px solid rgba(246,240,228,.5);color:#F6F0E4;background:rgba(40,26,6,.55)}
+  .charlie{display:none}   /* sta nell'angolo, come nel resto del sito: nella testata del telefono non c'è altro della chat */
   .filo{padding-inline:18px}
 }
 /* aperta da Charlie nell'angolo, sul computer: un fumetto sopra di lui */
@@ -236,6 +232,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   .pitture .lui{height:66px;margin-bottom:66px}   /* sopra la mazzetta delle tinte */
   .fumetto::after{right:32px}
 }
+@media (max-width:350px){.detto{font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 
   const svg = (d, piu = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${piu}>${d}</svg>`;
@@ -313,7 +310,6 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       const r = this.attachShadow({mode: 'open'});
       r.innerHTML = `<style>${CSS}</style>
         <div class="charlie">${MUSO}<p class="muto">Ciao, sono Charlie. Scrivimelo come lo diresti al banco.</p></div>
-        <div class="lancio"><button type="button" class="campo"><span>Scrivi che cosa ti serve</span><span class="manda">${SU}</span></button><div class="scelte"></div></div>
         <dialog tabindex="-1" aria-label="Chiedi che cosa ti serve">
           <div class="barra"></div><div class="testa"><span class="faccia" aria-hidden="true">${posa('base')}</span><b>Charlie</b><button type="button" class="tondo" aria-label="Chiudi la chat">${X}</button></div>
           <div class="filo" role="log" aria-live="polite"><div class="inizio"><p>Per esempio:</p><div class="titolo"></div><div class="sotto">Scrivimelo come lo diresti al banco.</div></div></div>
@@ -326,8 +322,6 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
         inizio.querySelectorAll('button').forEach(b => b.remove()); lista.forEach(t => esempio(t, inizio, DESTRA));
       };
       this._esempi(ESEMPI);
-      ESEMPI.slice(0, 2).forEach(t => esempio(t, r.querySelector('.lancio .scelte')));
-      r.querySelector('.campo').addEventListener('click', () => { this._apri(); this._campo.focus(); });
       r.querySelector('.tondo').addEventListener('click', () => this._foglio.close());
       r.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const t = this._campo.value.trim(); if (t) { this._campo.value = ''; if (this._foglio.matches(':modal')) this._campo.blur(); this._chiedi(t); } });   // sul telefono la tastiera si abbassa, per leggere la risposta
       // sul telefono la tastiera copre il fondo: il riquadro le si appoggia sopra e sta in quello che si vede
@@ -356,10 +350,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       if (!telefono()) this._foglio.show(); // sul telefono lo apre il tocco
       if (!telefono() && this.shadowRoot.activeElement) this.shadowRoot.activeElement.blur();   // show() mette il fuoco sul primo pulsante
       new ResizeObserver(() => this._scorre()).observe(this._filo);
-      lente(r, this._foglio, 26, 130); lente(r, r.querySelector('form'), 29, 26, 'piega-form'); lente(r, r.querySelector('.campo'), 28, 26, 'piega-campo');
+      lente(r, this._foglio, 26, 130); lente(r, r.querySelector('form'), 29, 26, 'piega-form');
       this._mettiCharlie(); this._cambiaSezione();
       const lui = r.querySelector('.charlie'), saluto = lui.querySelector('p');
-      setTimeout(() => { saluto.classList.remove('muto'); if (!this._turno && !document.hidden) this._taceQui = voce(lui, saluto.textContent, saluto); }, 900);   // la nuvoletta spunta quando comincia a parlare
+      matchMedia('(max-width:900px)').addEventListener('change', () => this._cambiaSezione());   // telefono girato, finestra stretta
+      setTimeout(() => { saluto.classList.remove('muto'); if (!telefono() && !this._turno && !document.hidden) this._taceQui = voce(lui, saluto.textContent, saluto); }, 900);   // la nuvoletta spunta quando comincia a parlare
     }
 
     /** Charlie nell'angolo sta fuori dalla testata, che scorre via: si attacca in fondo alla pagina. */
@@ -391,7 +386,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 
     _cambiaSezione() {
       if (!this._posto) return;
-      const dove = this.getAttribute('sezione'), c = CONSIGLI[dove], posto = this._posto;
+      const dove = this.getAttribute('sezione') || 'inizio', c = CONSIGLI[dove] || (telefono() && dove === 'inizio' && SALUTO), posto = this._posto;
       this._zitto(); posto.classList.toggle('qui', !!c); posto.classList.toggle('pitture', dove === 'pitture');
       if (!c || this._muto || this._detti.has(dove) || (telefono() && dove === 'pitture')) return;   // lì, sul telefono, coprirebbe la descrizione
       this._traPoco = setTimeout(() => {   // solo se ci si ferma: passando di corsa sta zitto
@@ -444,8 +439,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
         this._foglio.animate([{height: alta + 'px'}, {height: this._foglio.offsetHeight + 'px'}], {duration: 420, easing: 'cubic-bezier(.22,1,.36,1)'});
       this._filo.querySelectorAll('.domanda,.attesa').forEach(v => v.remove());   // si risponde solo all'ultima domanda
       const bolla = el('p', {classe: 'mio', testo}), attesa = el('div', {classe: 'attesa', role: 'status', 'aria-label': 'Sto cercando', html: '<i></i><i></i><i></i>'}); attesa.prepend(faccia('annusa'));
-      this._bolla = bolla; this._umore('cerca');
-      this._filo.append(bolla, attesa); this._porta(bolla);
+      this._bolla = bolla; this._taceQui?.(); this._taceLi?.();
+      this._filo.append(bolla); this._porta(bolla);
+      // quasi sempre risponde in un attimo: annusa solo se tarda, e allora per un po', altrimenti è uno sfarfallio
+      let annusa = 0; clearTimeout(this._tarda);
+      this._tarda = setTimeout(() => { annusa = performance.now(); this._umore('cerca'); this._filo.append(attesa); this._porta(bolla); }, 600);
       let risposta, errore;
       try {
         const r = await fetch(`${this._servizio}/consigli`, {
@@ -456,6 +454,9 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
         else errore = r.status === 429 ? 'Quante domande! Aspetta un minuto e riprova.' : null;
       } catch { /* servizio fermo o senza linea: si dice qui sotto */ }
       if (mio !== this._turno) return;   // nel frattempo si è chiesto altro
+      clearTimeout(this._tarda);
+      if (annusa) await new Promise(fatto => setTimeout(fatto, annusa + 800 - performance.now()));
+      if (mio !== this._turno) return;
       attesa.remove();
       const niente = !risposta || (!risposta.serious && !risposta.groups.length && !risposta.questions.length);
       this._umore(niente ? 'giu' : risposta.serious ? 'ascolta' : risposta.groups.length ? 'trovato' : '');   // negli avvisi seri non fa festa
