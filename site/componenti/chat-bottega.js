@@ -21,17 +21,17 @@
   /*  Ogni volta che si apre il sito ne esce una a caso; la prima è anche il titolo della chat aperta da lì.
    *  Una riga sola: al massimo 38 lettere, se no sui telefoni la nuvoletta esce dallo schermo. */
   const CONSIGLI = {
-    colorificio: ['Ti aiuto col colore?', 'Io i colori li annuso. Ti aiuto?', 'Bau! Che colore cerchi?'],
-    pitture: ['Che cosa pitturi?', 'Pitturi? Occhio alla mia coda!', 'Che cosa pitturi? Non la cuccia!'],
-    reparti: ['Cerchi un attrezzo?', 'Attrezzi? Ho fiuto. Che cosa cerchi?', 'Cerchi un attrezzo? Seguo la pista!'],
+    colorificio: ['Ti aiuto col colore?', 'Io i colori li annuso. Ti aiuto?', 'Bau! Che colore cerchi?', 'Ti do una zampa col colore?'],
+    pitture: ['Che cosa pitturi?', 'Pitturi? Occhio alla mia coda!', 'Che cosa pitturi? Non la cuccia!', 'Pitturi? Ti do una zampa!'],
+    reparti: ['Cerchi un attrezzo?', 'Attrezzi? Ho fiuto. Che cosa cerchi?', 'Cerchi un attrezzo? Seguo la pista!', 'Cerchi un attrezzo? Ti do una zampa!'],
     storia: ['Ti serve una vite?', 'Ti serve una vite? La fiuto io!', `Dal 1986? Sono ${(new Date().getFullYear() - 1986) * 7} anni da cane!`]
   };
   /** Sul telefono Charlie sta nell'angolo anche nella testata, e lì si presenta. Saluta sempre con «Bau» o «Woof» (voluto da Davide). */
-  const SALUTO = ['Bau! Sono Charlie. Che cosa ti serve?', 'Woof! Sono Charlie. Che cosa ti serve?', 'Bau bau! Sono Charlie. Che ti serve?'];
+  const SALUTO = ['Bau! Sono Charlie. Che cosa ti serve?', 'Woof! Sono Charlie. Che cosa ti serve?', 'Bau bau! Sono Charlie. Che ti serve?', 'Woof! Sono Charlie. Ti do una zampa?'];
   /** Nella testata del computer: due righe. */
-  const PRESENTA = ['Bau! Sono Charlie. Scrivimelo come lo diresti al banco.', 'Woof! Sono Charlie. Dimmi che cosa ti serve, lo fiuto io.', 'Bau bau! Sono Charlie. Dimmi che ti serve e seguo la pista.'];
+  const PRESENTA = ['Bau! Sono Charlie. Scrivimelo come lo diresti al banco.', 'Woof! Sono Charlie. Dimmi che cosa ti serve, lo fiuto io.', 'Bau bau! Sono Charlie. Dimmi che ti serve e seguo la pista.', 'Woof! Sono Charlie. Ti do una zampa? Scrivi che ti serve.'];
   /** Davanti alla risposta, una volta sì e una no; mai negli avvisi seri o se non ha capito. Niente «trovato»: non promette che in negozio ci sia. */
-  const VERSI = ['Bau!', '', 'Fiutato!', '', 'Woof!', '', 'Ho seguito la pista.', ''];
+  const VERSI = ['Bau!', '', 'Fiutato!', '', 'Woof!', '', 'Ho seguito la pista.', '', 'Ti do una zampa io.', ''];
   const aCaso = frasi => frasi[Math.floor(Math.random() * frasi.length)];
   /** Le domande pronte dove si parla di colori; altrove valgono gli ESEMPI. */
   const ESEMPI_COLORE = ['Pitturare una stanza', 'C’è muffa sul muro', 'Ridipingere una ringhiera'];
