@@ -46,15 +46,16 @@ ${chi}::after{top:calc(100% - .5px);width:20px;height:9px;clip-path:path("M0 0H2
   const CSS_MUSO = `
 .muso{position:relative;display:block;flex:none;height:100%;aspect-ratio:1;rotate:calc(var(--gira,0deg) + var(--cenno,0deg));translate:0 var(--china,0px);transition:rotate .8s cubic-bezier(.2,.7,.2,1),translate .5s cubic-bezier(.2,.7,.2,1);animation:fluttua 7s ease-in-out infinite}
 /* da una posa all'altra in dissolvenza: la nuova entra sopra, la vecchia se ne va dopo, così non diventa mai trasparente */
-.muso img{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .2s ease .16s}
-.muso .base{opacity:1}
+.muso img{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .2s ease .2s}
+/* chi arriva compare subito, chi va via aspetta che l'altro sia pieno: se sfumano insieme il muso diventa trasparente e fa un lampo scuro */
+.muso .base{opacity:1;transition-delay:0s}
 .muso .occhi{animation:occhi 6.5s linear infinite}
 :is(.ascolta,.voce) .muso .chiusa,.cerca .muso .annusa,.giu .muso .perplesso,.trovato .muso .contento{opacity:1;z-index:1;transition-delay:0s}
-:is(.ascolta,.voce,.cerca,.giu,.trovato) .muso :is(.base,.occhi){opacity:0;animation:none}
+:is(.ascolta,.voce,.cerca,.giu,.trovato) .muso :is(.base,.occhi){opacity:0;animation:none;transition-delay:.2s}
 /* le bocche di quando parla, sopra alla posa a bocca chiusa: fessura, mezza, aperta, tonda (vedi voce()) */
-.muso .bocca{position:absolute;z-index:2;left:28.571%;top:52.381%;width:47.619%;height:36.19%;background:url(${DISEGNI}bocche.webp) 0 0/400% 100%;opacity:0;transition:opacity .14s linear .1s}
+.muso .bocca{position:absolute;z-index:2;left:28.571%;top:52.381%;width:47.619%;height:36.19%;background:url(${DISEGNI}bocche.webp) 0 0/400% 100%;opacity:0;transition:opacity .08s linear .05s}
 .bocca:nth-of-type(2){background-position-x:33.333%}.bocca:nth-of-type(3){background-position-x:66.667%}.bocca:nth-of-type(4){background-position-x:100%}
-.voce .muso{transition:rotate .28s cubic-bezier(.3,.6,.3,1),translate .28s cubic-bezier(.3,.6,.3,1)}
+.voce .muso{transition:rotate .2s cubic-bezier(.3,.6,.3,1),translate .2s cubic-bezier(.3,.6,.3,1)}
 .voce .muso .bocca.ora{opacity:1;z-index:3;transition-delay:0s}
 /* pochi gesti, uno per umore: saltelli e tremolii sono stati provati e scartati da Davide */
 .cerca .muso{translate:0 4px}
@@ -62,7 +63,7 @@ ${chi}::after{top:calc(100% - .5px);width:20px;height:9px;clip-path:path("M0 0H2
 .trovato .muso{translate:0 -5px}
 @keyframes fluttua{0%,100%{transform:translateY(2px)}50%{transform:translateY(-2px)}}
 @keyframes occhi{0%,96.9%{opacity:0}97.4%,98.6%{opacity:1}99.1%,100%{opacity:0}}
-.parola{transition:opacity .3s ease}.parola.zitta{opacity:0}`;
+.parola{transition:opacity .2s ease}.parola.zitta{opacity:0}`;
 
   const CSS = `${CSS_MUSO}
 :host{display:block;width:100%;--carta:#F6F0E4;--inchiostro:#15171C;--grigio:#5A606C;--filo:rgba(21,23,28,.14);--rosso:#DF2F26;--wa:#1A7F45;
@@ -243,7 +244,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   const FUMETTO = svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/>');
 
   /** Charlie, il labrador del negozio. Le pose, una per umore. */
-  const posa = nome => `<img class="${nome}" src="${DISEGNI}${nome}.webp" alt="" width="420" height="420" decoding="async">`;
+  const posa = nome => `<img class="${nome}" src="${DISEGNI}${nome}.webp" alt="" width="420" height="420" decoding="sync">`;
   const MUSO = `<span class="muso" aria-hidden="true">${['base', 'occhi', 'chiusa', 'annusa', 'perplesso', 'contento'].map(posa).join('')}${'<i class="bocca"></i>'.repeat(4)}</span>`;
 
   /** La sua faccia nel tondo, accanto alle risposte. */
@@ -253,7 +254,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
    *  Bocche: 0 chiusa, 1 fessura, 2 mezza. Scelto da Davide fra cinque prove (prova-parlato.html): una bocca per sillaba, o spalancata, sembrava finta. */
   const ritmo = testo => testo.split(/\s+/).filter(Boolean).flatMap((parola, n) => {
     const lunga = parola.length > 4;
-    return [[230 + parola.length * 14, lunga ? 2 : 1, n, [lunga ? 3 : 1.5, n % 2 ? 1.6 : -1.6]], [/[.!?]$/.test(parola) ? 520 : /[,;:]$/.test(parola) ? 320 : 110, 0]];
+    return [[150 + parola.length * 9, lunga ? 2 : 1, n, [lunga ? 3 : 1.5, n % 2 ? 1.6 : -1.6]], [/[.!?]$/.test(parola) ? 260 : /[,;:]$/.test(parola) ? 170 : 80, 0]];
   });
   /** Charlie dice un testo: muove la bocca e la testa, e in `dove` le parole compaiono mentre le dice. Restituisce come farlo smettere. */
   const voce = (chi, testo, dove) => {
