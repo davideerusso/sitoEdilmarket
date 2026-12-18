@@ -118,7 +118,7 @@ main,header,footer{position:relative;z-index:1}
 .frase h2{margin:0;color:var(--c3);font:400 clamp(34px,4vw,60px)/.95 "DM Serif Display",Georgia,serif;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 3px 20px color-mix(in oklab,var(--c1) 75%,transparent)}
 chat-bottega{display:block;width:100%;max-width:560px}
 /* finché il componente non è caricato: lo stesso spazio, così la testata non salta */
-@media (min-width:901px){chat-bottega:not(:defined){height:calc(164px + clamp(84px,15svh,128px) - 10px)}}
+@media (min-width:901px){chat-bottega:not(:defined){height:calc(164px + clamp(84px,15svh,128px) + 8px)}}
 /* testata: tutto un po' spostato a destra, lontano dal bordo sinistro */
 @media (min-width:901px){.hero{padding-left:calc(var(--gutter) + 7vw)}}
 /* computer: le due colonne sullo stesso asse */
@@ -1300,7 +1300,7 @@ if (SPAZIO) (function viaggio(){
     const id = dove(); if (id === qui) return;
     const prima = qui === null; qui = id;
     punti.forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-    document.querySelector('chat-bottega')?.setAttribute('sezione', id);   // Vito nell'angolo propone un aiuto adatto
+    document.querySelector('chat-bottega')?.setAttribute('sezione', id);   // Charlie nell'angolo propone un aiuto adatto
     if (prima) return;
     rot.classList.add('mostra'); clearTimeout(spegni); spegni = setTimeout(() => rot.classList.remove('mostra'), 1500);
   }
@@ -1462,7 +1462,7 @@ if (hasGsap && !RIDOTTO) {
       passo(e, e.deltaY > 0 ? 1 : -1, tacca);
     }, {capture:true, passive:false});
     document.addEventListener('keydown', e => {
-      if (finestraAperta() || e.target.closest('input,textarea,select,chat-bottega,.vito-angolo')) return;
+      if (finestraAperta() || e.target.closest('input,textarea,select,chat-bottega,.charlie-angolo')) return;
       if (e.key === ' ' && e.target.closest('button,a')) return;   // lo spazio preme il bottone, non fa partire il viaggio
       const giu = ['ArrowDown','PageDown','ArrowRight'].includes(e.key) || (e.key === ' ' && !e.shiftKey), su = ['ArrowUp','PageUp','ArrowLeft'].includes(e.key) || (e.key === ' ' && e.shiftKey);
       if (giu) passo(e, 1, true); else if (su) passo(e, -1, true);

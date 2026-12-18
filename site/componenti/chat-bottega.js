@@ -8,16 +8,16 @@
  * Telefono: nella testata c'è solo il campo; al tocco si apre un riquadro in basso, appoggiato alla tastiera, alto quanto
  *   quello che contiene: la pagina resta visibile dietro, e toccandola si chiude. Manda gli eventi "chat-aperta" e
  *   "chat-chiusa", con cui la pagina ferma e riprende lo scorrimento.
- * Vito, la vite, è la mascotte: sta avvitato nel bordo del foglio, gira mentre si cerca, e il suo faccino apre le
- *   risposte. Negli avvisi seri (gas, corrente) non compare.
- * Fuori dalla testata Vito sta nell'angolo in basso a destra, come Clippy: la pagina scrive nell'attributo "sezione" dove ci
+ * Charlie, il labrador del negozio, è la mascotte: la sua testa vola sopra al campo, annusa mentre si cerca, e il suo muso
+ *   apre le risposte. Negli avvisi seri (gas, corrente) sta a bocca chiusa.
+ * Fuori dalla testata Charlie sta nell'angolo in basso a destra, come Clippy: la pagina scrive nell'attributo "sezione" dove ci
  *   si trova, e lui dice due parole adatte (CONSIGLI), una volta per sezione. Toccando lui o la nuvoletta si apre
  *   la stessa chat; con la X sta zitto fino alla prossima visita.
  * Se il servizio non risponde, quello che si è scritto si può mandare su WhatsApp.
  */
 (() => {
   const ESEMPI = ['Perde il rubinetto', 'C’è muffa sul muro', 'Ridipingere una ringhiera', 'Montare una mensola'];
-  /** Quello che Vito dice nell'angolo. Le sezioni che mancano (testata, contatti) non lo vogliono. */
+  /** Quello che Charlie dice nell'angolo. Le sezioni che mancano (testata, contatti) non lo vogliono. */
   const CONSIGLI = {
     colorificio: 'Ti aiuto col colore?',
     pitture: 'Che cosa pitturi?',
@@ -40,7 +40,31 @@ ${chi}::after{top:calc(100% - .5px);width:20px;height:9px;clip-path:path("M0 0H2
 @media (prefers-reduced-transparency:reduce){${chi}::before,${chi}::after{background:#232428;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){${chi}::before,${chi}::after{background:#232428}}`;
 
-  const CSS = `
+  /** I disegni di Charlie (gli originali sono in mascotte-charlie, fuori dal sito). */
+  const DISEGNI = new URL('../img/charlie/', document.currentScript.src).href;
+  /* Charlie: le pose stanno una sull'altra e se ne vede una; chi lo contiene dice quale con una classe. */
+  const CSS_MUSO = `
+.muso{position:relative;display:block;flex:none;height:100%;aspect-ratio:1;rotate:calc(var(--gira,0deg) + var(--cenno,0deg));translate:0 var(--china,0px);transition:rotate .8s cubic-bezier(.2,.7,.2,1),translate .5s cubic-bezier(.2,.7,.2,1);animation:fluttua 7s ease-in-out infinite}
+/* da una posa all'altra in dissolvenza: la nuova entra sopra, la vecchia se ne va dopo, così non diventa mai trasparente */
+.muso img{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .2s ease .16s}
+.muso .base{opacity:1}
+.muso .occhi{animation:occhi 6.5s linear infinite}
+:is(.ascolta,.voce) .muso .chiusa,.cerca .muso .annusa,.giu .muso .perplesso,.trovato .muso .contento{opacity:1;z-index:1;transition-delay:0s}
+:is(.ascolta,.voce,.cerca,.giu,.trovato) .muso :is(.base,.occhi){opacity:0;animation:none}
+/* le bocche di quando parla, sopra alla posa a bocca chiusa: fessura, mezza, aperta, tonda (vedi voce()) */
+.muso .bocca{position:absolute;z-index:2;left:28.571%;top:52.381%;width:47.619%;height:36.19%;background:url(${DISEGNI}bocche.webp) 0 0/400% 100%;opacity:0;transition:opacity .14s linear .1s}
+.bocca:nth-of-type(2){background-position-x:33.333%}.bocca:nth-of-type(3){background-position-x:66.667%}.bocca:nth-of-type(4){background-position-x:100%}
+.voce .muso{transition:rotate .28s cubic-bezier(.3,.6,.3,1),translate .28s cubic-bezier(.3,.6,.3,1)}
+.voce .muso .bocca.ora{opacity:1;z-index:3;transition-delay:0s}
+/* pochi gesti, uno per umore: saltelli e tremolii sono stati provati e scartati da Davide */
+.cerca .muso{translate:0 4px}
+.giu .muso{rotate:-5deg}
+.trovato .muso{translate:0 -5px}
+@keyframes fluttua{0%,100%{transform:translateY(2px)}50%{transform:translateY(-2px)}}
+@keyframes occhi{0%,96.9%{opacity:0}97.4%,98.6%{opacity:1}99.1%,100%{opacity:0}}
+.parola{transition:opacity .3s ease}.parola.zitta{opacity:0}`;
+
+  const CSS = `${CSS_MUSO}
 :host{display:block;width:100%;--carta:#F6F0E4;--inchiostro:#15171C;--grigio:#5A606C;--filo:rgba(21,23,28,.14);--rosso:#DF2F26;--wa:#1A7F45;
   color:var(--inchiostro);font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45;text-align:left}
 *{box-sizing:border-box}
@@ -64,24 +88,15 @@ dialog::backdrop{background:rgba(21,23,28,.3);touch-action:none;animation:vela .
 dialog:modal .testa{display:flex}
 .testa b{font:400 23px/1 "DM Serif Display",Georgia,serif}
 .testa b{flex:1}
-/* Vito: la punta finisce dietro al foglio (o al campo, sul telefono), come se ci fosse avvitato */
-.vito{overflow:hidden;display:flex;align-items:center;justify-content:center;gap:16px;height:clamp(84px,15svh,128px);margin-bottom:-10px}
-.vito > svg{flex:none;height:100%;width:auto;transform-origin:50% 100%;animation:arriva .9s cubic-bezier(.3,1.4,.5,1) both}
-.vito p{position:relative;z-index:0;max-width:250px;margin-bottom:18px;padding:11px 16px;border-radius:16px;background:var(--carta);color:var(--inchiostro);font-size:16px;line-height:1.35;font-weight:500;text-wrap:balance}
+/* Charlie: la testa vola sopra al campo */
+.charlie{display:flex;align-items:center;justify-content:center;gap:14px;height:clamp(84px,15svh,128px);margin-bottom:8px}
+.charlie .muso{filter:drop-shadow(0 12px 10px rgba(40,24,0,.35))}
+.charlie p{position:relative;z-index:0;max-width:250px;padding:11px 16px;border-radius:16px;background:var(--carta);color:var(--inchiostro);font-size:16px;line-height:1.35;font-weight:500;text-wrap:balance}
 /* crema pieno, come «Scopri il colorificio»: di vetro e trasparente è stato provato e scartato da Davide */
-.vito p::after{content:"";position:absolute;background:var(--carta);top:50%;left:-8.5px;width:9px;height:20px;margin-top:-10px;clip-path:path("M9 0V20C9 14 0 13 0 10S9 6 9 0Z")}   /* la punta guarda Vito */
-.ciglia{transform-box:fill-box;transform-origin:center;animation:ciglia 5s infinite}
-.triste,.giu .felice{display:none}.giu .triste{display:block}
-.cerca .giri{animation:giri .34s linear infinite}.cerca .pupille{animation:guarda 1.1s ease-in-out infinite}.cerca .testolina{animation:trema .34s linear infinite}
-.saluta{transform-box:fill-box;transform-origin:0% 100%;animation:saluta .5s ease-in-out .9s 4 alternate}
-@keyframes arriva{from{transform:translateY(70%)}}
-@keyframes ciglia{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}
-@keyframes giri{to{transform:translateY(-16px)}}
-@keyframes guarda{0%,100%{transform:translateX(-5px)}50%{transform:translateX(4px)}}
-@keyframes trema{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
-@keyframes saluta{to{transform:rotate(16deg)}}
-.faccia{flex:none;width:40px;height:40px;border-radius:50%;background:var(--rosso);overflow:hidden}
-.faccia svg{display:block;width:100%;height:100%}
+.charlie p{transition:transform .38s cubic-bezier(.3,1.45,.5,1);transform-origin:0 50%}.charlie p.muto{visibility:hidden;transform:scale(.3)}
+.charlie p::after{content:"";position:absolute;background:var(--carta);top:50%;left:-8.5px;width:9px;height:20px;margin-top:-10px;clip-path:path("M9 0V20C9 14 0 13 0 10S9 6 9 0Z")}   /* la punta guarda Charlie */
+.faccia{flex:none;width:40px;height:40px;border-radius:50%;background:var(--rosso)}
+.faccia img{display:block;width:100%;height:100%;padding:2px}
 .dice{display:flex;align-items:center;gap:11px}
 .dice p{font-weight:500;font-size:17px;text-wrap:pretty}
 .tondo{flex:none;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:none}
@@ -92,7 +107,7 @@ dialog:modal .testa{display:flex}
 .inizio button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:8px 2px;border:0;border-top:1px solid var(--filo);background:none;text-align:left;font-weight:500;font-size:17px}
 .inizio svg{flex:none;width:18px;height:18px;color:var(--grigio);transition:transform .2s cubic-bezier(.23,1,.32,1)}
 @media (hover:hover) and (pointer:fine){.inizio button:hover svg{transform:translateX(4px)}.scelte button:hover{background:var(--inchiostro);color:var(--carta)}}
-/* la chat che si apre sopra la pagina (telefono, Vito nell'angolo) è di vetro scuro; etichetta gialla e titolo ci sono solo quando si apre: nella testata il titolo è già sopra */
+/* la chat che si apre sopra la pagina (telefono, Charlie nell'angolo) è di vetro scuro; etichetta gialla e titolo ci sono solo quando si apre: nella testata il titolo è già sopra */
 dialog{--carta:#232428;--inchiostro:#F6F0E4;--grigio:#D3D6DC;--filo:rgba(255,255,255,.2);--wa:#7BE3A7;--tasto:rgba(255,255,255,.15);color:var(--inchiostro);color-scheme:dark}
 dialog:modal .testa{padding:12px 8px 0 18px;border:0}
 dialog:modal .testa b{font:600 16px/1 "Figtree",system-ui,sans-serif;color:#F2B630}
@@ -178,35 +193,34 @@ input::placeholder{color:#6A707C;opacity:1}
 .lancio{display:none}
 @media (max-width:900px){
   .lancio{display:grid;gap:10px;position:relative;z-index:1}
-  .vito{height:104px;gap:14px}.vito p{font-size:15px;max-width:214px}
+  .charlie{height:98px;gap:12px}.charlie p{font-size:15px;max-width:214px}
   .campo{display:flex;align-items:center;gap:8px;width:100%;padding:6px 6px 6px 20px;border:0;border-radius:999px;position:relative;z-index:0;background:none;text-align:left;font-size:17px;color:#F6F0E4;text-shadow:0 1px 3px rgba(15,17,22,.5);box-shadow:0 18px 34px -20px rgba(22,24,29,.6)}${vetro('.campo', .04, 1.5, .7)}
   .campo::after{display:none}
   .campo span:first-child{flex:1}
   .lancio .scelte button{min-height:36px;padding:6px 13px;font-size:14px;border:1px solid rgba(246,240,228,.5);color:#F6F0E4;background:rgba(40,26,6,.55)}
   .filo{padding-inline:18px}
 }
-/* aperta da Vito nell'angolo, sul computer: un fumetto sopra di lui */
+/* aperta da Charlie nell'angolo, sul computer: un fumetto sopra di lui */
 @media (min-width:901px){
   dialog.angolo:modal{left:auto;right:56px;top:auto;bottom:126px;translate:none;width:420px;max-height:min(560px,100dvh - 212px);overflow:visible}
   dialog.angolo:modal .inizio{flex-direction:column;align-items:flex-start}
   dialog.angolo::backdrop{background:transparent}
-  dialog.angolo:modal{transform-origin:calc(100% - 35px) 100%}
-  dialog.angolo:modal::after{right:25px}
+  dialog.angolo:modal{transform-origin:calc(100% - 50px) 100%}
+  dialog.angolo:modal::after{right:40px}
 }
 @media (prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}`;
 
-  const CSS_ANGOLO = `
-:host{position:fixed;z-index:9;right:56px;bottom:8px;display:block;color:#15171C;font:500 16px/1.35 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;pointer-events:none}
+  const CSS_ANGOLO = `${CSS_MUSO}
+:host{position:fixed;z-index:9;right:56px;bottom:14px;display:block;color:#15171C;font:500 16px/1.35 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;pointer-events:none}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #DF2F26;outline-offset:2px}
-.lui{display:block;margin-left:auto;padding:0;border:0;background:none;height:106px;transform:translateY(130%);visibility:hidden;transition:transform .45s cubic-bezier(.3,1.3,.5,1),visibility 0s .45s;filter:drop-shadow(0 0 1.5px #F6F0E4) drop-shadow(0 10px 12px rgba(15,17,22,.35))}
+.lui{display:block;margin-left:auto;padding:0;border:0;background:none;height:100px;transform:translateY(130%);visibility:hidden;transition:transform .45s cubic-bezier(.3,1.3,.5,1),visibility 0s .45s;filter:drop-shadow(0 10px 12px rgba(15,17,22,.35))}
 .qui .lui{transform:none;visibility:visible;transition-delay:0s;pointer-events:auto}
-.lui svg{display:block;height:100%;width:auto;transform-origin:50% 100%;animation:ozio 11s ease-in-out 3s infinite}
-.lui:active svg{scale:.95}
-.fumetto{position:absolute;right:0;bottom:calc(100% + 9px);display:flex;align-items:center;z-index:0;border-radius:20px;color:#F6F0E4;white-space:nowrap;box-shadow:0 12px 24px -12px rgba(15,17,22,.7);visibility:hidden;transform:translateY(8px) scale(.2);transform-origin:calc(100% - 32px) 100%;transition:transform .22s ease-in,visibility 0s .2s}${vetro('.fumetto', .32, 1.5)}
+.lui:active .muso{scale:.95}
+.fumetto{position:absolute;right:0;bottom:calc(100% + 9px);display:flex;align-items:center;z-index:0;border-radius:20px;color:#F6F0E4;white-space:nowrap;box-shadow:0 12px 24px -12px rgba(15,17,22,.7);visibility:hidden;transform:translateY(8px) scale(.2);transform-origin:calc(100% - 50px) 100%;transition:transform .22s ease-in,visibility 0s .2s}${vetro('.fumetto', .32, 1.5)}
 .parla .fumetto{visibility:visible;transform:none;transition:transform .42s cubic-bezier(.3,1.45,.5,1),visibility 0s;pointer-events:auto}
-.fumetto::after{right:22px}
+.fumetto::after{right:40px}
 .tempo{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 .tempo::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#8F5600,#F2B630);transform-origin:0 0;transform:scaleX(0)}
 .parla .tempo::before{animation:tempo 5s linear}
@@ -215,21 +229,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .detto{text-shadow:0 1px 3px rgba(15,17,22,.5);padding:0 0 0 12px;font-size:14px;font-weight:600}
 .zitto{display:grid;place-items:center;width:34px;padding:0;color:#D3D6DC}
 .zitto svg{width:13px;height:13px}
-.ciglia{transform-box:fill-box;transform-origin:center;animation:ciglia 5s infinite}
-.pupille{transition:transform .12s linear}
-.triste,.giu .felice{display:none}.giu .triste{display:block}
-.saluta{transform-box:fill-box;transform-origin:0% 100%}
-.parla .saluta{animation:saluta .5s ease-in-out .4s 4 alternate}
-.cerca .giri{animation:giri .34s linear infinite}
-@keyframes ciglia{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}
-@keyframes giri{to{transform:translateY(-16px)}}
-@keyframes saluta{to{transform:rotate(16deg)}}
-@keyframes ozio{0%,86%,100%{transform:none}88%{transform:rotate(-7deg)}91%{transform:rotate(7deg)}94%{transform:translateY(-7px) rotate(-3deg)}97%{transform:scaleY(.95)}}
 @media (max-width:900px){
   :host{right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-  .lui{height:92px}
-  .pitture .lui{height:72px;margin-bottom:66px}   /* sopra la mazzetta delle tinte */
-  .fumetto::after{right:16px}
+  .lui{height:84px}
+  .pitture .lui{height:66px;margin-bottom:66px}   /* sopra la mazzetta delle tinte */
+  .fumetto::after{right:32px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 
@@ -238,23 +242,36 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   const SCATOLA = svg('<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>', 'style="stroke-width:1.5"');
   const FUMETTO = svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/>');
 
-  /** Vito. `intero`: con corpo e braccia, altrimenti solo la testa per il tondino. `libero`: con la punta, quando non è avvitato a niente. */
-  const vito = (intero, libero) => {
-    const T = 'stroke="#15171C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
-    const occhio = x => `<circle cx="${x}" cy="56" r="11.5" fill="#FFFDF8" ${T}/>`, pupilla = x => `<circle cx="${x + 1}" cy="57" r="5.6" fill="#15171C"/><circle cx="${x + 3}" cy="54.6" r="1.9" fill="#fff"/>`;
-    const giro = y => `<path d="M75 ${y + 5}L125 ${y - 5}" stroke="#15171C" stroke-width="10" stroke-linecap="round"/><path d="M76 ${y + 4}L124 ${y - 5.6}" stroke="#E9ECF0" stroke-width="3.4" stroke-linecap="round"/>`;
-    const corpo = `${libero ? `<clipPath id="gambo"><path d="M60 80h80v117H60z"/></clipPath><path d="M80 188h40l-20 40z" fill="#B4BAC4" ${T}/>` : ''}<path d="M80 80h40v112H80z" fill="#B4BAC4" ${T}/><path d="M112 84v106" stroke="#8D95A3" stroke-width="9"/>
-      <g${libero ? ' clip-path="url(#gambo)"' : ''}><g class="giri">${[96, 112, 128, 144, 160, 176, 192, 208].map(giro).join('')}</g></g>
-      <path d="M79 122C60 126 48 138 52 154" fill="none" stroke="#15171C" stroke-width="7" stroke-linecap="round"/><circle cx="53" cy="158" r="8" fill="#FFFDF8" ${T}/>
-      <g class="saluta"><path d="M121 122c20 2 32-8 36-28" fill="none" stroke="#15171C" stroke-width="7" stroke-linecap="round"/><path d="M151 86l-5-9M158 83v-11M165 86l5-8" stroke="#15171C" stroke-width="9" stroke-linecap="round"/><path d="M151 86l-5-9M158 83v-11M165 86l5-8" stroke="#FFFDF8" stroke-width="3.4" stroke-linecap="round"/><circle cx="158" cy="91" r="9.5" fill="#FFFDF8" ${T}/></g>`;
-    return `<svg viewBox="${libero ? '38 4 138 228' : intero ? '38 4 138 182' : '39 -4 122 122'}" aria-hidden="true">${intero ? corpo : ''}<g class="testolina">
-      <path d="M48 78C46 32 68 10 100 10s54 22 52 68c0 13-104 13-104 0z" fill="#F2B630" ${T}/><path d="M139 45c4 10 6 20 6 32-6 4-14 5-24 6 12-9 18-22 18-38z" fill="#D18F14"/><path d="M60 46c4-11 10-18 19-22" stroke="#FFE7A3" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M86 24h28M100 17.5v13" stroke="#15171C" stroke-width="7" stroke-linecap="round"/>
-      <g class="ciglia">${occhio(83)}${occhio(117)}<g class="pupille">${pupilla(83)}${pupilla(117)}</g></g>
-      <g class="felice"><path d="M87 73c5 13 21 13 26 0-8 2.5-18 2.5-26 0z" fill="#15171C" ${T}/><path d="M95 79.5c3-2 7-2 10 0" stroke="#DF2F26" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>
-      <path class="triste" d="M90 80c5-6 15-6 20 0" fill="none" ${T}/></g></svg>`;
+  /** Charlie, il labrador del negozio. Le pose, una per umore. */
+  const posa = nome => `<img class="${nome}" src="${DISEGNI}${nome}.webp" alt="" width="420" height="420" decoding="async">`;
+  const MUSO = `<span class="muso" aria-hidden="true">${['base', 'occhi', 'chiusa', 'annusa', 'perplesso', 'contento'].map(posa).join('')}${'<i class="bocca"></i>'.repeat(4)}</span>`;
+
+  /** La sua faccia nel tondo, accanto alle risposte. */
+  const faccia = (nome = 'base') => el('span', {classe: 'faccia', html: posa(nome), 'aria-hidden': 'true'});
+
+  /** Il ritmo di un testo, due passi per parola: [quanti ms, quale bocca, parola che comincia, cenno della testa].
+   *  Bocche: 0 chiusa, 1 fessura, 2 mezza. Scelto da Davide fra cinque prove (prova-parlato.html): una bocca per sillaba, o spalancata, sembrava finta. */
+  const ritmo = testo => testo.split(/\s+/).filter(Boolean).flatMap((parola, n) => {
+    const lunga = parola.length > 4;
+    return [[230 + parola.length * 14, lunga ? 2 : 1, n, [lunga ? 3 : 1.5, n % 2 ? 1.6 : -1.6]], [/[.!?]$/.test(parola) ? 520 : /[,;:]$/.test(parola) ? 320 : 110, 0]];
+  });
+  /** Charlie dice un testo: muove la bocca e la testa, e in `dove` le parole compaiono mentre le dice. Restituisce come farlo smettere. */
+  const voce = (chi, testo, dove) => {
+    dove.textContent = testo;
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return () => {};
+    const parole = testo.split(/\s+/).filter(Boolean).map(t => { const e = document.createElement('span'); e.className = 'parola zitta'; e.textContent = t; return e; });
+    dove.replaceChildren(...parole.flatMap((e, i) => i ? [' ', e] : [e]));
+    const bocche = chi.querySelectorAll('.bocca'), mostra = quale => bocche.forEach((b, i) => b.classList.toggle('ora', i === quale - 1));
+    const muso = chi.querySelector('.muso'), cenno = ([china, gira] = [0, 0]) => { muso.style.setProperty('--china', china + 'px'); muso.style.setProperty('--cenno', gira + 'deg'); };
+    const passi = ritmo(testo); let orologio;
+    const smetti = () => { clearTimeout(orologio); mostra(0); cenno(); chi.classList.remove('voce'); parole.forEach(e => e.classList.remove('zitta')); };
+    const avanti = () => {
+      const p = passi.shift(); if (!p) return smetti();
+      mostra(p[1]); cenno(p[3]); parole[p[2]]?.classList.remove('zitta'); orologio = setTimeout(avanti, p[0]);
+    };
+    chi.classList.add('voce'); orologio = setTimeout(avanti, 240);   // prima chiude la bocca, poi comincia
+    return smetti;
   };
-  const faccia = stato => el('span', {classe: `faccia ${stato || ''}`, html: vito(), 'aria-hidden': 'true'});
 
   /** Un elemento col suo testo: quello che arriva dal servizio o dal cliente non diventa mai HTML. */
   const el = (nome, {classe, testo, html, ...attributi} = {}, ...figli) => {
@@ -294,10 +311,10 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       this._servizio = (locale && this.getAttribute('servizio-prova')) || this.getAttribute('servizio') || '';
       const r = this.attachShadow({mode: 'open'});
       r.innerHTML = `<style>${CSS}</style>
-        <div class="vito">${vito(true)}<p>Ciao, sono Vito. Scrivimelo come lo diresti al banco.</p></div>
+        <div class="charlie">${MUSO}<p class="muto">Ciao, sono Charlie. Scrivimelo come lo diresti al banco.</p></div>
         <div class="lancio"><button type="button" class="campo"><span>Scrivi che cosa ti serve</span><span class="manda">${SU}</span></button><div class="scelte"></div></div>
         <dialog tabindex="-1" aria-label="Chiedi che cosa ti serve">
-          <div class="barra"></div><div class="testa"><span class="faccia" aria-hidden="true">${vito()}</span><b>Vito</b><button type="button" class="tondo" aria-label="Chiudi la chat">${X}</button></div>
+          <div class="barra"></div><div class="testa"><span class="faccia" aria-hidden="true">${posa('base')}</span><b>Charlie</b><button type="button" class="tondo" aria-label="Chiudi la chat">${X}</button></div>
           <div class="filo" role="log" aria-live="polite"><div class="inizio"><p>Per esempio:</p><div class="titolo"></div><div class="sotto">Scrivimelo come lo diresti al banco.</div></div></div>
           <form><input type="text" name="testo" maxlength="${LETTERE}" autocomplete="off" enterkeyhint="send" placeholder="Scrivi qui" aria-label="Scrivi che cosa ti serve"><button class="manda" aria-label="Chiedi">${SU}</button></form>
         </dialog>`;
@@ -339,32 +356,37 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       if (!telefono() && this.shadowRoot.activeElement) this.shadowRoot.activeElement.blur();   // show() mette il fuoco sul primo pulsante
       new ResizeObserver(() => this._scorre()).observe(this._filo);
       lente(r, this._foglio, 26, 130); lente(r, r.querySelector('form'), 29, 26, 'piega-form'); lente(r, r.querySelector('.campo'), 28, 26, 'piega-campo');
-      this._mettiVito(); this._cambiaSezione();
+      this._mettiCharlie(); this._cambiaSezione();
+      const lui = r.querySelector('.charlie'), saluto = lui.querySelector('p');
+      setTimeout(() => { saluto.classList.remove('muto'); if (!this._turno && !document.hidden) this._taceQui = voce(lui, saluto.textContent, saluto); }, 900);   // la nuvoletta spunta quando comincia a parlare
     }
 
-    /** Vito nell'angolo sta fuori dalla testata, che scorre via: si attacca in fondo alla pagina. */
-    _mettiVito() {
-      const casa = this._casa = el('div', {classe: 'vito-angolo'}), r = casa.attachShadow({mode: 'open'});
+    /** Charlie nell'angolo sta fuori dalla testata, che scorre via: si attacca in fondo alla pagina. */
+    _mettiCharlie() {
+      const casa = this._casa = el('div', {classe: 'charlie-angolo'}), r = casa.attachShadow({mode: 'open'});
       r.innerHTML = `<style>${CSS_ANGOLO}</style><div class="posto"><div class="fumetto" role="status"><span class="tempo"></span><button type="button" class="detto"></button><button type="button" class="zitto" aria-label="Non darmi altri consigli">${X}</button></div>
-        <button type="button" class="lui" aria-label="Chiedi a Vito che cosa ti serve">${vito(true, true)}</button></div>`;
+        <button type="button" class="lui" aria-label="Chiedi a Charlie che cosa ti serve">${MUSO}</button></div>`;
       this._posto = r.querySelector('.posto'); this._detti = new Set();
-      try { this._muto = !!sessionStorage.getItem('vito-zitto'); } catch { /* memoria vietata: parla e basta */ }
+      try { this._muto = !!sessionStorage.getItem('charlie-zitto'); } catch { /* memoria vietata: parla e basta */ }
       for (const b of r.querySelectorAll('.lui,.detto')) b.addEventListener('click', () => { this._zitto(); this._apri(true); if (!telefono()) this._campo.focus(); });   // sul telefono prima gli esempi: la tastiera li coprirebbe
       r.querySelector('.zitto').addEventListener('click', () => {
         this._zitto(); this._muto = true;
-        try { sessionStorage.setItem('vito-zitto', '1'); } catch { /* come sopra */ }
+        try { sessionStorage.setItem('charlie-zitto', '1'); } catch { /* come sopra */ }
       });
-      // segue il mouse con gli occhi
-      const pupille = r.querySelector('.pupille');
-      if (matchMedia('(hover:hover) and (pointer:fine)').matches) addEventListener('pointermove', e => {
-        if (!this._posto?.classList.contains('qui')) return;
-        const q = r.querySelector('.lui').getBoundingClientRect(), x = e.clientX - q.left - q.width / 2, y = e.clientY - q.top - q.height / 4, d = Math.hypot(x, y) || 1, quanto = Math.min(4.5, d / 25);
-        pupille.style.transform = `translate(${x / d * quanto}px,${y / d * quanto}px)`;
+      // si gira verso il mouse
+      if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) addEventListener('pointermove', e => {
+        for (const m of [r.querySelector('.qui .muso'), this.shadowRoot.querySelector('.charlie .muso')]) {
+          if (!m) continue;
+          const q = m.parentElement.getBoundingClientRect(); if (q.bottom < 0 || q.top > innerHeight) continue;
+          m.style.setProperty('--gira', Math.max(-4, Math.min(4, (e.clientX - q.left - m.offsetLeft - m.offsetWidth / 2) / 110)).toFixed(1) + 'deg');
+        }
       }, {passive: true});
+      // mentre si scrive ascolta, a bocca chiusa
+      this._campo.addEventListener('input', () => this._umore(this._campo.value.trim() ? 'ascolta' : ''));
       document.body.append(casa); lente(r, r.querySelector('.fumetto'), 20, 60);
     }
 
-    _zitto() { clearTimeout(this._traPoco); clearTimeout(this._basta); this._posto?.classList.remove('parla'); }
+    _zitto() { this._taceLi?.(); clearTimeout(this._traPoco); clearTimeout(this._basta); this._posto?.classList.remove('parla'); }
 
     _cambiaSezione() {
       if (!this._posto) return;
@@ -374,19 +396,22 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       this._traPoco = setTimeout(() => {   // solo se ci si ferma: passando di corsa sta zitto
         if (document.body.classList.contains('finestra-aperta')) return;
         this._detti.add(dove);
-        posto.querySelector('.detto').textContent = c;
+        if (posto.matches('.giu,.ascolta,.trovato')) this._umore('');   // parla col muso suo, non con quello dell'ultima risposta
         posto.classList.add('parla');
+        this._taceLi = voce(posto, c, posto.querySelector('.detto'));
         this._basta = setTimeout(() => this._zitto(), 5000);
       }, 1200);
     }
 
-    /** L'umore di Vito, uguale nella testata e nell'angolo. */
-    _umore(cerca, giu) {
-      this._foglio.classList.toggle('lavora', cerca);
-      [this.shadowRoot.querySelector('.vito'), this._posto].forEach(v => { v?.classList.toggle('cerca', cerca); v?.classList.toggle('giu', giu); });
+    /** L'umore di Charlie, uguale nella testata e nell'angolo: 'ascolta', 'cerca', 'giu' (non ha capito), 'trovato' (dura poco) o niente. */
+    _umore(quale) {
+      clearTimeout(this._passa); if (quale) { this._taceQui?.(); this._taceLi?.(); }
+      this._foglio.classList.toggle('lavora', quale === 'cerca');
+      for (const v of [this.shadowRoot.querySelector('.charlie'), this._posto]) ['ascolta', 'cerca', 'giu', 'trovato'].forEach(u => v?.classList.toggle(u, u === quale));
+      if (quale === 'trovato') this._passa = setTimeout(() => this._umore(''), 2200);
     }
 
-    /** Sul telefono il riquadro; sul computer la chat è già nella testata, e si sposta solo se a chiamarla è Vito dall'angolo. */
+    /** Sul telefono il riquadro; sul computer la chat è già nella testata, e si sposta solo se a chiamarla è Charlie dall'angolo. */
     _apri(angolo = false) {
       if (this._foglio.matches(':modal') || (!telefono() && !angolo)) return;
       if (this._foglio.open) this._foglio.close();
@@ -417,8 +442,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       if (inizio && !this._foglio.matches(':modal') && !matchMedia('(prefers-reduced-motion:reduce)').matches)   // il foglio si apre dal campo
         this._foglio.animate([{height: alta + 'px'}, {height: this._foglio.offsetHeight + 'px'}], {duration: 420, easing: 'cubic-bezier(.22,1,.36,1)'});
       this._filo.querySelectorAll('.domanda,.attesa').forEach(v => v.remove());   // si risponde solo all'ultima domanda
-      const bolla = el('p', {classe: 'mio', testo}), attesa = el('div', {classe: 'attesa', role: 'status', 'aria-label': 'Sto cercando', html: '<i></i><i></i><i></i>'}); attesa.prepend(faccia('cerca'));
-      this._bolla = bolla; this._umore(true, false);
+      const bolla = el('p', {classe: 'mio', testo}), attesa = el('div', {classe: 'attesa', role: 'status', 'aria-label': 'Sto cercando', html: '<i></i><i></i><i></i>'}); attesa.prepend(faccia('annusa'));
+      this._bolla = bolla; this._umore('cerca');
       this._filo.append(bolla, attesa); this._porta(bolla);
       let risposta, errore;
       try {
@@ -430,10 +455,12 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
         else errore = r.status === 429 ? 'Quante domande! Aspetta un minuto e riprova.' : null;
       } catch { /* servizio fermo o senza linea: si dice qui sotto */ }
       if (mio !== this._turno) return;   // nel frattempo si è chiesto altro
-      attesa.remove(); this._umore(false, !risposta);
+      attesa.remove();
+      const niente = !risposta || (!risposta.serious && !risposta.groups.length && !risposta.questions.length);
+      this._umore(niente ? 'giu' : risposta.serious ? 'ascolta' : risposta.groups.length ? 'trovato' : '');   // negli avvisi seri non fa festa
       const frase = seguito ? seguito.frase : testo;
       if (!risposta) {
-        this._filo.append(el('div', {classe: 'suo'}, el('div', {classe: 'dice'}, faccia('giu'), el('p', {testo: errore || 'Adesso non riesco a guardare fra gli articoli. Scrivici su WhatsApp, ti rispondiamo noi.'})), !errore && this._whatsapp(frase, [], 'Chiedi su WhatsApp')));
+        this._filo.append(el('div', {classe: 'suo'}, el('div', {classe: 'dice'}, faccia('perplesso'), el('p', {testo: errore || 'Adesso non riesco a guardare fra gli articoli. Scrivici su WhatsApp, ti rispondiamo noi.'})), !errore && this._whatsapp(frase, [], 'Chiedi su WhatsApp')));
       } else {
         // chi aveva detto «pitturare il muro» e poi scrive «esterno» sta ancora parlando del muro
         this._ultima = risposta.understood ? risposta : prima;
@@ -452,7 +479,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       const lista = r.groups.length > 0 && el(r.kit ? 'ol' : 'ul', {}, ...r.groups.map((g, i) => el('li', {classe: 'gruppo'},
         g.title && el('h3', {testo: (r.kit ? `${i + 1}. ` : '') + g.title}, g.why && el('span', {classe: 'perche', testo: g.why, style: 'font-weight:400'})),
         ...g.products.map(p => el('div', {classe: 'articolo'}, this._foto(p), el('span', {testo: p.name}, p.note && el('small', {testo: p.note})), this._prezzo(p))))));
-      const box = el('div', {classe: r.serious ? 'suo serio' : 'suo'}, r.serious ? el('p', {testo: r.text}) : el('div', {classe: 'dice'}, faccia(), el('p', {testo: r.text})), lista,
+      const box = el('div', {classe: r.serious ? 'suo serio' : 'suo'}, r.serious ? el('p', {testo: r.text}) : el('div', {classe: 'dice'}, faccia(r.groups.length || r.questions.length ? 'base' : 'perplesso'), el('p', {testo: r.text})), lista,
         r.groups.some(g => g.products.some(p => p.prices?.length)) && el('div', {classe: 'iva', testo: 'Prezzi IVA compresa.'}));
       const domande = el('div', {classe: 'domanda'});
       const mostra = quale => {
