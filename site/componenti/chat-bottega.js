@@ -32,6 +32,8 @@
   const PRESENTA = ['Bau! Sono Charlie. Scrivimelo come lo diresti al banco.', 'Woof! Sono Charlie. Dimmi che cosa ti serve, lo fiuto io.', 'Bau bau! Sono Charlie. Dimmi che ti serve e seguo la pista.', 'Woof! Sono Charlie. Ti do una zampa? Scrivi che ti serve.'];
   /** Davanti alla risposta, una volta sì e una no; mai negli avvisi seri o se non ha capito. Niente «trovato»: non promette che in negozio ci sia. */
   const VERSI = ['Bau!', '', 'Fiutato!', '', 'Woof!', '', 'Ho seguito la pista.', '', 'Ti do una zampa io.', ''];
+  /** Quando lo si accarezza nella prima schermata (vedi _coccole). Una riga sola, come nell'angolo. */
+  const COCCOLE = ['Bau! Ancora, ancora!', 'Sì, lì! Dietro le orecchie!', 'Woof! Ora siamo amici.', 'Che bello! Ti do la zampa.'];
   const aCaso = frasi => frasi[Math.floor(Math.random() * frasi.length)];
   /** Le domande pronte dove si parla di colori; altrove valgono gli ESEMPI. */
   const ESEMPI_COLORE = ['Pitturare una stanza', 'C’è muffa sul muro', 'Ridipingere una ringhiera'];
@@ -70,6 +72,12 @@ ${chi}::after{top:calc(100% - .5px);width:20px;height:9px;clip-path:path("M0 0H2
 .cerca .muso{translate:0 4px}
 .giu .muso{rotate:-5deg}
 .trovato .muso{translate:0 -5px}
+/* le coccole: si appoggia alla mano, e sale qualche cuore */
+.coccole .muso{animation:coccole 2.2s ease-in-out}
+@keyframes coccole{0%,100%{transform:none}20%,60%{transform:rotate(-6deg)}40%,80%{transform:rotate(4deg)}}
+.cuore{position:absolute;z-index:4;top:2%;width:19%;opacity:0;pointer-events:none;color:#DF2F26;animation:cuore 1.5s ease-out both}
+.cuore svg{display:block;width:100%;fill:currentColor;stroke:#F6F0E4;stroke-width:1.6}
+@keyframes cuore{0%{opacity:0;transform:translateY(14px) scale(.4)}25%{opacity:1}65%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1)}}
 @keyframes fluttua{0%,100%{transform:translateY(2px)}50%{transform:translateY(-2px)}}
 @keyframes occhi{0%,96.9%{opacity:0}97.4%,98.6%{opacity:1}99.1%,100%{opacity:0}}
 .parola{transition:opacity .2s ease}.parola.zitta{opacity:0}`;
@@ -100,7 +108,7 @@ dialog:modal .testa{display:flex}
 .testa b{flex:1}
 /* Charlie: la testa vola sopra al campo */
 .charlie{display:flex;align-items:center;justify-content:center;gap:14px;height:clamp(84px,15svh,128px);margin-bottom:8px}
-.charlie .muso{filter:drop-shadow(0 12px 10px rgba(40,24,0,.35))}
+.charlie .muso{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 12px 10px rgba(40,24,0,.35))}
 .charlie p{position:relative;z-index:0;max-width:250px;padding:11px 16px;border-radius:16px;background:var(--carta);color:var(--inchiostro);font-size:16px;line-height:1.35;font-weight:500;text-wrap:balance}
 /* crema pieno, come «Scopri il colorificio»: di vetro e trasparente è stato provato e scartato da Davide */
 .charlie p{transition:transform .38s cubic-bezier(.3,1.45,.5,1);transform-origin:0 50%}.charlie p.muto{visibility:hidden;transform:scale(.3)}
@@ -246,6 +254,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   const svg = (d, piu = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${piu}>${d}</svg>`;
   const SU = svg('<path d="M12 19V5M5 12l7-7 7 7"/>'), DESTRA = svg('<path d="m9 6 6 6-6 6"/>'), X = svg('<path d="M18 6 6 18M6 6l12 12"/>');
   const SCATOLA = svg('<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>', 'style="stroke-width:1.5"');
+  const CUORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.5 2.5 12 2.5 8.3A5 5 0 0 1 12 6a5 5 0 0 1 9.500 2.300C21.500 12 19 15.500 12 21z"/></svg>';
   const FUMETTO = svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/>');
 
   /** Charlie, il labrador del negozio. Le pose, una per umore. */
@@ -368,7 +377,15 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       this._mettiCharlie(); this._cambiaSezione();
       const lui = r.querySelector('.charlie'), saluto = lui.querySelector('p');
       matchMedia('(max-width:900px)').addEventListener('change', () => this._cambiaSezione());   // telefono girato, finestra stretta
-      setTimeout(() => { saluto.classList.remove('muto'); if (!telefono() && !this._turno && !document.hidden) this._taceQui = voce(lui, saluto.textContent, saluto); }, 900);   // la nuvoletta spunta quando comincia a parlare
+      setTimeout(() => { saluto.classList.remove('muto'); if (!telefono() && !this._turno && !this._carezza && !document.hidden) this._taceQui = voce(lui, saluto.textContent, saluto); }, 900);   // la nuvoletta spunta quando comincia a parlare
+      const benvenuto = saluto.textContent;
+      lui.querySelector('.muso').addEventListener('click', () => {
+        if (!this._coccole(lui)) return;
+        const largo = saluto.offsetWidth + (parseFloat(saluto.style.marginRight) || 0);
+        saluto.classList.remove('muto'); saluto.textContent = aCaso(COCCOLE);
+        saluto.style.marginRight = largo - saluto.offsetWidth + 'px';   // la frase è più corta: senza questo Charlie si sposterebbe sotto la mano
+        clearTimeout(this._carezza); this._carezza = setTimeout(() => { saluto.textContent = benvenuto; saluto.style.marginRight = ''; }, 2600);
+      });
     }
 
     /** Charlie nell'angolo sta fuori dalla testata, che scorre via: si attacca in fondo alla pagina. */
@@ -378,7 +395,14 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
         <button type="button" class="lui" aria-label="Chiedi a Charlie che cosa ti serve">${MUSO}</button></div>`;
       this._posto = r.querySelector('.posto'); this._detti = new Set();
       try { this._muto = !!sessionStorage.getItem('charlie-zitto'); } catch { /* memoria vietata: parla e basta */ }
-      for (const b of r.querySelectorAll('.lui,.detto')) b.addEventListener('click', () => { this._zitto(); this._apri(true); if (!telefono()) this._campo.focus(); });   // sul telefono prima gli esempi: la tastiera li coprirebbe
+      for (const b of r.querySelectorAll('.lui,.detto')) b.addEventListener('click', e => {
+        const gia = this._posto.classList.contains('coccole'); this._zitto();
+        // sul telefono, nella prima schermata: prima le coccole, poi la chat si apre da sé. Un altro tocco, la nuvoletta o la tastiera la aprono subito
+        if (telefono() && e.detail && !gia && b.matches('.lui') && (this.getAttribute('sezione') || 'inizio') === 'inizio' && this._coccole(this._posto)) {
+          r.querySelector('.detto').textContent = aCaso(COCCOLE); this._posto.classList.add('parla');
+          this._poiApre = setTimeout(() => { this._zitto(); this._apri(true); }, 1500); return;
+        }
+        this._apri(true); if (!telefono()) this._campo.focus(); });   // sul telefono prima gli esempi: la tastiera li coprirebbe
       r.querySelector('.zitto').addEventListener('click', () => {
         this._zitto(); this._muto = true;
         try { sessionStorage.setItem('charlie-zitto', '1'); } catch { /* come sopra */ }
@@ -396,7 +420,18 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       document.body.append(casa); lente(r, r.querySelector('.fumetto'), 20, 60);
     }
 
-    _zitto() { this._taceLi?.(); clearTimeout(this._traPoco); clearTimeout(this._basta); this._posto?.classList.remove('parla'); }
+    /** Una carezza: muso contento e cuori. Mentre cerca una risposta non si fa distrarre. */
+    _coccole(chi) {
+      if (chi.matches('.cerca')) return false;
+      this._umore('trovato'); clearTimeout(this._finite);
+      const muso = chi.querySelector('.muso'); muso.querySelectorAll('.cuore').forEach(v => v.remove());
+      chi.classList.remove('coccole'); void muso.offsetWidth; chi.classList.add('coccole');
+      [12, 62, 38].forEach((x, i) => muso.append(el('i', {classe: 'cuore', style: `left:${x}%;animation-delay:${i * .22}s`, html: CUORE})));
+      this._finite = setTimeout(() => { chi.classList.remove('coccole'); muso.querySelectorAll('.cuore').forEach(v => v.remove()); }, 2200);
+      return true;
+    }
+
+    _zitto() { clearTimeout(this._poiApre); this._taceLi?.(); clearTimeout(this._traPoco); clearTimeout(this._basta); this._posto?.classList.remove('parla'); }
 
     _cambiaSezione() {
       if (!this._posto) return;
